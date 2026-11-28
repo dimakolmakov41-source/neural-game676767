@@ -69,6 +69,9 @@
                 <div class="menu-btn" id="prestigeBtn" data-i18n="prestige">🌟 ПЕРЕРОЖДЕНИЕ</div>
             </div>
             <div class="menu-buttons-row">
+                <div class="menu-btn neural-core-menu-btn" id="neuralCoreBtn" data-i18n="core_menu">🧠 ЯДРО НЕЙРОСЕТИ</div>
+            </div>
+            <div class="menu-buttons-row">
                 <div class="menu-btn" id="friendsBtn">👥 ДРУЗЬЯ</div>
                 <div class="menu-btn" id="myProfileBtn">👤 МОЙ ПРОФИЛЬ</div>
             </div>
@@ -432,6 +435,23 @@
             <div class="prestige-warning" data-i18n="prestige_warning">⚠️ Сбросятся очки и сети. Звёзды останутся. Доступно только после полной эволюции!</div>
             <button class="modal-btn prestige-confirm-btn" id="doPrestigeBtn" data-i18n="prestige_yes">ДА, ПЕРЕРОЖДЕНИЕ!</button>
             <button class="modal-btn" id="closePrestigeBtn" data-i18n="close">ЗАКРЫТЬ</button>
+        </div>
+    </div>
+
+    <div id="neuralCoreModal" class="modal-overlay">
+        <div class="modal-content neural-core-modal">
+            <div class="modal-title" data-i18n="core_title">🧠 ЯДРО НЕЙРОСЕТИ</div>
+            <div class="neural-core-orb" aria-hidden="true">🧠</div>
+            <div class="core-level-line"><span data-i18n="core_level">Уровень ядра</span><strong id="neuralCoreLevel">0</strong></div>
+            <div class="core-progress"><span id="neuralCoreProgress"></span></div>
+            <div class="core-global-bonus"><span data-i18n="core_global_bonus">Общий бонус к заработку</span><strong id="neuralCoreBonus">+0%</strong></div>
+            <button class="modal-btn core-upgrade-btn" id="neuralCoreUpgradeBtn"><span data-i18n="core_upgrade">⬆️ УЛУЧШИТЬ ЯДРО</span><br><small id="neuralCoreCost">5 000 🧠</small></button>
+            <div class="core-branches-title" data-i18n="core_branches">НАПРАВЛЕНИЯ УСИЛЕНИЯ</div>
+            <div class="core-branch-card"><div><strong data-i18n="core_click">👆 Сила клика</strong><small><span id="core-click-rank">0/20</span> · +5% за уровень</small></div><button class="modal-btn" id="core-click-buy"><span data-i18n="core_improve">Улучшить</span><small id="core-click-cost"></small></button></div>
+            <div class="core-branch-card"><div><strong data-i18n="core_helpers">🤖 Доход помощников</strong><small><span id="core-helper-rank">0/20</span> · +5% за уровень</small></div><button class="modal-btn" id="core-helper-buy"><span data-i18n="core_improve">Улучшить</span><small id="core-helper-cost"></small></button></div>
+            <div class="core-branch-card"><div><strong data-i18n="core_crit">💥 Шанс критического клика</strong><small><span id="core-crit-rank">0/20</span> · +0,5% за уровень</small></div><button class="modal-btn" id="core-crit-buy"><span data-i18n="core_improve">Улучшить</span><small id="core-crit-cost"></small></button></div>
+            <p class="core-unlock-hint" data-i18n="core_hint">Прокачай ядро до 1 уровня, чтобы открыть направления.</p>
+            <button class="modal-btn" id="closeNeuralCoreBtn" data-i18n="close">ЗАКРЫТЬ</button>
         </div>
     </div>
 
