@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
-const GAME_VERSION = "17.0";
+const GAME_VERSION = "17.1";
 const SAVE_KEY = "neuralEvoSave";
 const ENABLE_HTML_PROTECTION = true; // <--- TRUE / FALSE (Включить / Выключить защиту)
 const ADMIN_PASSWORD = "6769";
@@ -1135,6 +1135,8 @@ window.addEventListener('load', () => {
             if (price) price.textContent = rank >= CORE_MAX_BRANCH_RANK ? t('core_maxed') : formatNumber(getCoreBranchCost(rank)) + ' 🧠';
             if (button) button.disabled = neuralCoreLevel < 1 || rank >= CORE_MAX_BRANCH_RANK;
         });
+        const hint = document.querySelector('.core-unlock-hint');
+        if (hint) hint.style.display = neuralCoreLevel >= 1 ? 'none' : 'block';
         const levelButton = document.getElementById('neuralCoreUpgradeBtn');
         if (levelButton) levelButton.disabled = neuralCoreLevel >= CORE_MAX_LEVEL;
     }
@@ -1444,7 +1446,7 @@ window.addEventListener('load', () => {
         if (criticalRoll < 0.015 + coreCritBonus) { finalGain *= 5; spawnFloatText(x, y - 55, '💥 СУПЕР-КРИТ x5!'); showToast('💥 СУПЕР-КРИТИЧЕСКИЙ КЛИК x5!'); playBuySound(); }
         else if (criticalRoll < 0.045 + coreCritBonus) { finalGain *= 3; spawnFloatText(x, y - 45, '⚡ КРИТ x3!'); showToast('⚡ Критический клик x3!'); playBuySound(); }
         else if (criticalRoll < 0.065 + coreCritBonus) { finalGain *= 2; spawnFloatText(x, y - 40, '✨ КРИТ x2!'); }
-        if (criticalRoll < 0.065) { const brain = document.getElementById('clickableObject'); if (brain) { brain.classList.remove('critical-hit'); void brain.offsetWidth; brain.classList.add('critical-hit'); setTimeout(() => brain.classList.remove('critical-hit'), 450); } }
+        if (criticalRoll < 0.065 + coreCritBonus) { const brain = document.getElementById('clickableObject'); if (brain) { brain.classList.remove('critical-hit'); void brain.offsetWidth; brain.classList.add('critical-hit'); setTimeout(() => brain.classList.remove('critical-hit'), 450); } }
         points += finalGain; totalClicks++; sessionClicks++; playClickSound();
         spawnParticles(x, y);
         
