@@ -964,3 +964,24 @@ body.style-neural .shop-item,body.style-neural .shop-item-purchased{background:l
 .neural-coming-soon{text-align:center;padding:30px;width:min(100%,420px);border:2px dashed #a45aff;border-radius:24px;background:radial-gradient(circle,#34136a,#111638);box-shadow:0 0 28px #8c35ff55}
 .neural-coming-soon>div{font-size:68px}.neural-coming-soon h2{font-size:34px;letter-spacing:5px;color:#e8baff;text-shadow:0 0 16px #b14cff;margin:8px}.neural-coming-soon p{color:#d4d9ff;font-weight:700}
 .neural-network-pagination{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:16px;padding:5px}.neural-network-pagination button{border:1px solid #4fdcff;border-radius:10px;background:#142a58;color:white;padding:8px 15px;font-weight:900}.neural-network-pagination button:disabled{opacity:.35}
+
+
+/* Neural Core */
+.neural-core-menu-btn{background:linear-gradient(120deg,#163b68,#542d91);border-color:#9c83ff;box-shadow:0 0 16px #805cff55}
+.neural-core-modal{border:1px solid #8b70ff;box-shadow:0 0 35px #6945ff55}
+.neural-core-orb{width:94px;height:94px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:58px;background:radial-gradient(circle at 35% 30%,#b8f5ff,#6c75ff 42%,#28145c 75%);box-shadow:0 0 18px #8e6cff,inset 0 0 18px #fff8;animation:coreFloat 3s ease-in-out infinite}
+@keyframes coreFloat{0%,100%{transform:translateY(0);filter:drop-shadow(0 0 4px #9a7cff)}50%{transform:translateY(-5px);filter:drop-shadow(0 0 12px #9a7cff)}}
+.core-level-line,.core-global-bonus{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;margin:7px 0;border-radius:12px;background:#0b1930;color:#dce7ff}
+.core-level-line strong,.core-global-bonus strong{color:#ffe27a;font-size:20px}
+.core-progress{height:9px;border-radius:20px;background:#080e20;overflow:hidden;margin:5px 0 10px}
+.core-progress span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#35d9ff,#9d65ff);transition:width .25s}
+.core-upgrade-btn{width:100%;margin:7px 0 14px;background:linear-gradient(110deg,#176bd1,#7446d8);border:1px solid #9deaff}
+.core-upgrade-btn small,.core-branch-card button small{display:block;font-size:11px;margin-top:3px;color:#ffe9a8}
+.core-upgrade-btn:disabled,.core-branch-card button:disabled{opacity:.45;cursor:not-allowed}
+.core-branches-title{font-size:12px;font-weight:900;letter-spacing:1px;color:#bba6ff;margin:8px 0}
+.core-branch-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;margin:7px 0;border-radius:13px;background:linear-gradient(120deg,#101d39,#25204c);border:1px solid #7161bd;text-align:left}
+.core-branch-card>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.core-branch-card strong{font-size:12px;color:#fff}
+.core-branch-card small{font-size:10px;color:#b9c9ed}
+.core-branch-card button{flex-shrink:0;min-width:104px;margin:0;padding:7px 8px;font-size:11px}
+.core-unlock-hint{font-size:10px;color:#b8c5e8;margin:8px 0}
