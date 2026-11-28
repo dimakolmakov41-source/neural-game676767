@@ -216,6 +216,7 @@ window.addEventListener('load', () => {
     document.getElementById('menuVersion').innerText = `v${GAME_VERSION}`;
 
     let points = 10, stars = 0, totalClicks = 0, purchasedCount = 1, totalStarsEarned = 0, sessionClicks = 0, godMode = false, comboCounter = 0, gameStartTime = Date.now(), playtimeInterval = null, sleepMsgTimer = null, sleepMsgShowing = false, prestigeLevel = 0, lastSaveTime = Date.now();
+    let neuralCoreLevel = 0, neuralCoreClickRank = 0, neuralCoreHelperRank = 0, neuralCoreCritRank = 0;
     const PRESTIGE_BONUS_PER_LEVEL = 0.1, OFFLINE_MAX_HOURS = 8, OFFLINE_RATE = 0.3, BOOST_MULTIPLIER = 5, BOOST_PRICE = 100, BOOST_DURATION = 5 * 60 * 1000, BIRTHDAY_BOOST_MULT = 10, BIRTHDAY_BOOST_DURATION = 360610 * 1000, MARCH8_BOOST_MULT = 15, MARCH8_BOOST_DURATION = 70 * 3600 * 1000, X10_BOOST_MULT = 10, X10_BOOST_DURATION = 5 * 3600 * 1000, AUTOCLICKER_PRICE = 2500;
     let boostEndTime = 0, boostInterval = null, birthdayBoostEndTime = 0, march8BoostEndTime = 0, x10BoostEndTime = 0, autoclickerLevel = 1, autoclickerBought = false, autoclickerInterval = null;
     let helpers = [{ id: 0, name: "Нейро-помощник", power: 1, basePrice: 100, level: 1, bought: false, emoji: "🤖" },{ id: 1, name: "Кибер-помощник", power: 5, basePrice: 2000, level: 1, bought: false, emoji: "👾" },{ id: 2, name: "ИИ-помощник", power: 20, basePrice: 10000, level: 1, bought: false, emoji: "🧠" }];
@@ -1097,7 +1098,7 @@ window.addEventListener('load', () => {
     function updateAutoClickerUI() { const btn = document.getElementById('autoclickerBtn'); if (!btn) return; if (autoclickerBought) { btn.innerText = t('autoclicker_active'); btn.classList.add('active'); btn.style.background = 'linear-gradient(145deg, #2e7d32, #1a5a20)'; btn.style.borderColor = '#66cc66'; } else { btn.innerText = t('autoclicker'); btn.classList.remove('active'); btn.style.background = ''; btn.style.borderColor = ''; } }
     function buyAutoclicker() { if (autoclickerBought) { showToast(t('autoclicker_bought')); return; } if (stars < AUTOCLICKER_PRICE) { showToast(t('autoclicker_no_stars')); return; } stars -= AUTOCLICKER_PRICE; autoclickerBought = true; startAutoclicker(); updateAutoClickerUI(); updateUI(); saveGame(); showToast(t('autoclicker_bought')); playBuySound(); }
     function startAutoclicker() { if (autoclickerInterval) clearInterval(autoclickerInterval); if (!autoclickerBought) return; let rate = 10; if (autoclickerRateBonus > 0) rate = autoclickerRateBonus; autoclickerInterval = setInterval(() => { points += getClickPower(); totalClicks++; sessionClicks++; updateUI(); }, 1000 / rate); }
-    setInterval(() => { let passive = 0; helpers.forEach(h => { if(h.bought) passive += (h.power * h.level); }); if(passive > 0) { points += passive; updateUI(); } }, 1000);
+    setInterval(() => { let passive = 0; helpers.forEach(h => { if(h.bought) passive += (h.power * h.level); }); passive *= getCoreGlobalMultiplier() * (1 + neuralCoreHelperRank * 0.05); if(passive > 0) { points += passive; updateUI(); } }, 1000);
 
     function canGetDailyGift() { return localStorage.getItem('dailyGiftDate') !== new Date().toISOString().slice(0, 10); }
     function claimDailyGift() { if (!canGetDailyGift()) { showToast(t('daily_gift_already')); return; } localStorage.setItem('dailyGiftDate', new Date().toISOString().slice(0, 10)); points += 50000; stars += 25; totalStarsEarned += 25; updateUI(); saveGame(); showToast(`${t('daily_gift_got')} +50K🧠 +25⭐`); playBuySound(); updateDailyGiftUI(); }
@@ -1112,6 +1113,53 @@ window.addEventListener('load', () => {
     let bossHp = 0, bossMaxHp = 0, bossActive = false;
     function spawnBoss() { if(bossActive) return; bossActive = true; bossMaxHp = 100 + totalClicks * 2; bossHp = bossMaxHp; const overlay = document.getElementById('bossOverlay'); const hpFill = document.getElementById('bossHpFill'); const emoji = document.getElementById('bossEmoji'); document.querySelector('.boss-title').innerText = t('boss_title'); document.querySelector('.boss-hint').innerText = t('boss_hint'); overlay.classList.add('show'); hpFill.style.width = '100%'; emoji.onclick = () => { if(!bossActive) return; bossHp--; hpFill.style.width = (bossHp/bossMaxHp*100) + '%'; playClickSound(); if(bossHp <= 0) { bossActive = false; overlay.classList.remove('show'); const reward = 50000; points += reward; stars += 100; totalStarsEarned += 100; updateUI(); saveGame(); showToast(`${t('boss_killed')} +${formatNumber(reward)}🧠 +100⭐`); playBuySound(); } }; setTimeout(() => { if(bossActive){ bossActive = false; overlay.classList.remove('show'); } }, 15000); }
 
+    const CORE_MAX_LEVEL = 50, CORE_MAX_BRANCH_RANK = 20;
+    function getCoreLevelCost() { return Math.floor(5000 * Math.pow(1.7, neuralCoreLevel)); }
+    function getCoreBranchCost(rank) { return Math.floor(2500 * Math.pow(1.75, rank) * Math.max(1, neuralCoreLevel)); }
+    function getCoreGlobalMultiplier() { return 1 + neuralCoreLevel * 0.02; }
+    function updateCoreUI() {
+        const level = document.getElementById('neuralCoreLevel');
+        if (!level) return;
+        level.textContent = neuralCoreLevel;
+        const bonus = document.getElementById('neuralCoreBonus');
+        const cost = document.getElementById('neuralCoreCost');
+        const progress = document.getElementById('neuralCoreProgress');
+        if (bonus) bonus.textContent = '+' + Math.round(neuralCoreLevel * 2) + '%';
+        if (cost) cost.textContent = neuralCoreLevel >= CORE_MAX_LEVEL ? t('core_max_level') : formatNumber(getCoreLevelCost()) + ' 🧠';
+        if (progress) progress.style.width = (neuralCoreLevel / CORE_MAX_LEVEL * 100) + '%';
+        [['click', neuralCoreClickRank], ['helper', neuralCoreHelperRank], ['crit', neuralCoreCritRank]].forEach(([kind, rank]) => {
+            const value = document.getElementById('core-' + kind + '-rank');
+            const price = document.getElementById('core-' + kind + '-cost');
+            const button = document.getElementById('core-' + kind + '-buy');
+            if (value) value.textContent = rank + '/' + CORE_MAX_BRANCH_RANK;
+            if (price) price.textContent = rank >= CORE_MAX_BRANCH_RANK ? t('core_maxed') : formatNumber(getCoreBranchCost(rank)) + ' 🧠';
+            if (button) button.disabled = neuralCoreLevel < 1 || rank >= CORE_MAX_BRANCH_RANK;
+        });
+        const levelButton = document.getElementById('neuralCoreUpgradeBtn');
+        if (levelButton) levelButton.disabled = neuralCoreLevel >= CORE_MAX_LEVEL;
+    }
+    function upgradeNeuralCore() {
+        if (neuralCoreLevel >= CORE_MAX_LEVEL) return;
+        const cost = getCoreLevelCost();
+        if (points < cost) { showToast(t('not_enough')); return; }
+        points -= cost; neuralCoreLevel++;
+        updateCoreUI(); updateUI(); saveGame(); playBuySound();
+        showToast('🧠 ' + t('core_level_up') + ' ' + neuralCoreLevel);
+    }
+    function upgradeNeuralCoreBranch(kind) {
+        if (neuralCoreLevel < 1) { showToast(t('core_unlock_hint')); return; }
+        const rank = kind === 'click' ? neuralCoreClickRank : kind === 'helper' ? neuralCoreHelperRank : kind === 'crit' ? neuralCoreCritRank : null;
+        if (rank === null || rank >= CORE_MAX_BRANCH_RANK) return;
+        const cost = getCoreBranchCost(rank);
+        if (points < cost) { showToast(t('not_enough')); return; }
+        points -= cost;
+        if (kind === 'click') neuralCoreClickRank++;
+        if (kind === 'helper') neuralCoreHelperRank++;
+        if (kind === 'crit') neuralCoreCritRank++;
+        updateCoreUI(); updateUI(); saveGame(); playBuySound();
+        showToast('✨ ' + t(kind === 'click' ? 'core_click' : kind === 'helper' ? 'core_helpers' : 'core_crit') + ' ' + (rank + 1) + '/' + CORE_MAX_BRANCH_RANK);
+    }
+    function openNeuralCore() { updateCoreUI(); document.getElementById('neuralCoreModal')?.classList.add('show'); }
     function getPrestigeMultiplier() { return 1 + prestigeLevel * PRESTIGE_BONUS_PER_LEVEL; }
     function updatePrestigeDisplay() { document.getElementById('prestigeLevelDisplay').innerText = prestigeLevel; document.getElementById('prestigeBonusDisplay').innerText = '+' + Math.round(prestigeLevel * PRESTIGE_BONUS_PER_LEVEL * 100) + '%'; document.getElementById('prestigeNeedDisplay').innerText = purchasedCount < upgrades.length ? 'Купи все сети' : 'ГОТОВО!'; }
     
@@ -1200,10 +1248,12 @@ window.addEventListener('load', () => {
         
         if (globalBoost.active && globalBoost.type === 'points') { base *= globalBoost.multiplier; }
 
-        base *= getPrestigeMultiplier(); base *= getSkinMultiplier(); return Math.floor(base);
+        base *= getPrestigeMultiplier(); base *= getSkinMultiplier();
+        base *= getCoreGlobalMultiplier() * (1 + neuralCoreClickRank * 0.05);
+        return Math.floor(base);
     }
 
-    function updateUI() { refreshNeuralShopBalances(); document.getElementById('points').innerText = formatNumber(points); document.getElementById('power').innerText = getClickPower(); document.getElementById('clickHint').innerHTML = godMode ? `+${formatNumber(getClickPower())} (БОГ)` : `+${formatNumber(getClickPower())}`; document.getElementById('stars').innerText = formatNumber(stars); updateStatsUI(); updatePlaytime(); document.getElementById('comboText')?.classList.remove('show'); updateBrainEvolution(); checkPassProgress(); checkAchievements(); }
+    function updateUI() { updateCoreUI(); refreshNeuralShopBalances(); document.getElementById('points').innerText = formatNumber(points); document.getElementById('power').innerText = getClickPower(); document.getElementById('clickHint').innerHTML = godMode ? `+${formatNumber(getClickPower())} (БОГ)` : `+${formatNumber(getClickPower())}`; document.getElementById('stars').innerText = formatNumber(stars); updateStatsUI(); updatePlaytime(); document.getElementById('comboText')?.classList.remove('show'); updateBrainEvolution(); checkPassProgress(); checkAchievements(); }
     function showToast(msg) {
         const toast = document.createElement('div');
         toast.className = 'toast';
@@ -1259,7 +1309,7 @@ window.addEventListener('load', () => {
         try {
         const saveData = {
             points, stars, totalClicks, purchasedCount, totalStarsEarned, godMode,
-            comboCounter, prestigeLevel, birthdayBoostEndTime, march8BoostEndTime,
+            comboCounter, prestigeLevel, neuralCoreLevel, neuralCoreClickRank, neuralCoreHelperRank, neuralCoreCritRank, birthdayBoostEndTime, march8BoostEndTime,
             x10BoostEndTime, autoclickerBought, autoclickerLevel, unlockedAchievements,
             helpers: helpers.map(h => ({ bought: h.bought, level: h.level })),
             currentSkin, purchasedSkins,
@@ -1334,6 +1384,10 @@ window.addEventListener('load', () => {
                 godMode = d.godMode || false;
                 comboCounter = d.comboCounter || 0;
                 prestigeLevel = d.prestigeLevel || 0;
+                neuralCoreLevel = Math.max(0, Math.min(CORE_MAX_LEVEL, Number(d.neuralCoreLevel) || 0));
+                neuralCoreClickRank = Math.max(0, Math.min(CORE_MAX_BRANCH_RANK, Number(d.neuralCoreClickRank) || 0));
+                neuralCoreHelperRank = Math.max(0, Math.min(CORE_MAX_BRANCH_RANK, Number(d.neuralCoreHelperRank) || 0));
+                neuralCoreCritRank = Math.max(0, Math.min(CORE_MAX_BRANCH_RANK, Number(d.neuralCoreCritRank) || 0));
                 boostEndTime = d.boostEndTime || 0;
                 birthdayBoostEndTime = d.birthdayBoostEndTime || 0;
                 march8BoostEndTime = d.march8BoostEndTime || 0;
@@ -1386,9 +1440,10 @@ window.addEventListener('load', () => {
             spawnFloatText(x, y - 40, '🔥 x' + comboMultiplier + '!');
         }
         const criticalRoll = Math.random();
-        if (criticalRoll < 0.015) { finalGain *= 5; spawnFloatText(x, y - 55, '💥 СУПЕР-КРИТ x5!'); showToast('💥 СУПЕР-КРИТИЧЕСКИЙ КЛИК x5!'); playBuySound(); }
-        else if (criticalRoll < 0.045) { finalGain *= 3; spawnFloatText(x, y - 45, '⚡ КРИТ x3!'); showToast('⚡ Критический клик x3!'); playBuySound(); }
-        else if (criticalRoll < 0.065) { finalGain *= 2; spawnFloatText(x, y - 40, '✨ КРИТ x2!'); }
+        const coreCritBonus = neuralCoreCritRank * 0.005;
+        if (criticalRoll < 0.015 + coreCritBonus) { finalGain *= 5; spawnFloatText(x, y - 55, '💥 СУПЕР-КРИТ x5!'); showToast('💥 СУПЕР-КРИТИЧЕСКИЙ КЛИК x5!'); playBuySound(); }
+        else if (criticalRoll < 0.045 + coreCritBonus) { finalGain *= 3; spawnFloatText(x, y - 45, '⚡ КРИТ x3!'); showToast('⚡ Критический клик x3!'); playBuySound(); }
+        else if (criticalRoll < 0.065 + coreCritBonus) { finalGain *= 2; spawnFloatText(x, y - 40, '✨ КРИТ x2!'); }
         if (criticalRoll < 0.065) { const brain = document.getElementById('clickableObject'); if (brain) { brain.classList.remove('critical-hit'); void brain.offsetWidth; brain.classList.add('critical-hit'); setTimeout(() => brain.classList.remove('critical-hit'), 450); } }
         points += finalGain; totalClicks++; sessionClicks++; playClickSound();
         spawnParticles(x, y);
@@ -1424,6 +1479,13 @@ window.addEventListener('load', () => {
     document.getElementById('tutorialOk')?.addEventListener('click', () => { localStorage.setItem('tutorialDone', 'true'); tutorialOverlay?.classList.remove('show'); goToGame(); });
     document.getElementById('playBtn')?.addEventListener('click', () => { if (!localStorage.getItem('tutorialDone')) { showTutorial(); return; } goToGame(); });
     document.getElementById('prestigeBtn')?.addEventListener('click', () => { updatePrestigeDisplay(); document.getElementById('prestigeModal')?.classList.add('show'); });
+    document.getElementById('neuralCoreBtn')?.addEventListener('click', openNeuralCore);
+    document.getElementById('closeNeuralCoreBtn')?.addEventListener('click', () => document.getElementById('neuralCoreModal')?.classList.remove('show'));
+    document.getElementById('neuralCoreModal')?.addEventListener('click', e => { if (e.target.id === 'neuralCoreModal') e.currentTarget.classList.remove('show'); });
+    document.getElementById('neuralCoreUpgradeBtn')?.addEventListener('click', upgradeNeuralCore);
+    document.getElementById('core-click-buy')?.addEventListener('click', () => upgradeNeuralCoreBranch('click'));
+    document.getElementById('core-helper-buy')?.addEventListener('click', () => upgradeNeuralCoreBranch('helper'));
+    document.getElementById('core-crit-buy')?.addEventListener('click', () => upgradeNeuralCoreBranch('crit'));
     document.getElementById('doPrestigeBtn')?.addEventListener('click', doPrestige);
     document.getElementById('closePrestigeBtn')?.addEventListener('click', () => document.getElementById('prestigeModal')?.classList.remove('show'));
     document.getElementById('backToMenu')?.addEventListener('click', () => { 
