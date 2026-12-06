@@ -467,12 +467,15 @@ body.bg-hacker .exchange-item.disabled { color: #00aa22; opacity: 0.5; }
 .save-badge { text-align: center; color: #a0ffc0; font-size: 9px; margin-top: 8px; text-shadow: 0 0 5px black; }
 .float-text { position: fixed; pointer-events: none; z-index: 1500; font-size: 28px; font-weight: 900; color: #ffdd44; text-shadow: 0 0 10px #ff8800, 0 0 20px #ff4400; animation: floatUp 1s ease-out forwards; }
 @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-120px) scale(1.5); } }
-#loadingScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0b1729; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 99999; transition: opacity 0.8s ease; }
+#loadingScreen { position: fixed; inset: 0; width: 100%; min-height: 100dvh; box-sizing: border-box; background: #0b1729; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: clamp(70px, 17vh, 150px) 18px 30px; z-index: 99999; transition: opacity 0.8s ease; overflow: hidden; }
 #loadingScreen.hidden { opacity: 0; pointer-events: none; }
-.loader { width: 60px; height: 60px; border: 6px solid #2a4b6e; border-top: 6px solid #ffaa00; border-radius: 50%; animation: spin 1s linear infinite; }
+.loader { width: 164px; height: 164px; box-sizing: border-box; border: 15px solid #2a4b6e; border-right-color: #ffaa00; border-radius: 50%; animation: spin 1.15s linear infinite; background: #1c2d55; box-shadow: 0 0 0 1px #244b70, inset 0 0 20px #0b1729; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-.loading-text { color: #ffd966; font-size: 24px; font-weight: 800; margin-top: 20px; text-shadow: 0 0 20px #ffaa00; }
-.loading-sub { color: #88aaff; font-size: 12px; margin-top: 10px; }
+.loading-text { color: #ffd966; font-size: clamp(25px, 6vw, 36px); font-weight: 900; margin-top: 28px; text-shadow: 0 0 12px #ffaa00, 0 0 30px #ffaa00; }
+.loading-tip { width: min(92vw, 360px); min-height: 44px; margin-top: 28px; color: #fff; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.4; text-shadow: 0 2px 4px #000, 0 0 8px #000; }
+.loading-brand { margin-top: clamp(55px, 10vh, 100px); color: #ffe000; font-size: clamp(42px, 11vw, 76px); font-weight: 500; letter-spacing: 1px; white-space: nowrap; text-shadow: 0 0 10px #ffe000, 0 0 24px #ffe000, 0 0 45px #ffe000; }
+.loading-sub { color: #fff; font-size: clamp(30px, 8vw, 46px); font-weight: 900; margin-top: clamp(90px, 18vh, 170px); -webkit-text-stroke: 2px #000; text-shadow: 2px 3px 0 #000, -2px -2px 0 #000; }
+@media(max-height:700px){#loadingScreen{padding-top:8vh}.loader{width:120px;height:120px;border-width:12px}.loading-brand{margin-top:5vh}.loading-sub{margin-top:7vh}}
 .tutorial-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 5000; padding: 20px; opacity: 0; visibility: hidden; transition: 0.3s; }
 .tutorial-overlay.show { opacity: 1; visibility: visible; }
 .tutorial-box { background: #0a0a0a; border: 4px solid #000; border-radius: 12px; padding: 20px; width: 100%; max-width: 360px; box-shadow: 0 0 40px rgba(0,0,0,0.9); color: white; text-align: center; }
