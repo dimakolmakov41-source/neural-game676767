@@ -608,14 +608,17 @@ window.addEventListener('load', () => {
         if (friendsEl) friendsEl.textContent = t('duel_loading');
         try {
             await ensureMyFriendProfile();
-            const { data: onlineRows } = await supabaseClient.from('online_players').select('player_id,last_seen').gte('last_seen', new Date(Date.now() - 30000).toISOString());
+            const cachedFriends = startupCache.friends && Date.now() - startupCache.friends.time < 30000 ? startupCache.friends : null;
+            startupCache.friends = null;
+            const onlineRows = cachedFriends?.onlineRows ?? (await supabaseClient.from('online_players').select('player_id,last_seen').gte('last_seen', new Date(Date.now() - 30000).toISOString())).data;
             onlineFriendIds = new Set((onlineRows || []).map(p => p.player_id));
-            const [{ data: incoming, error: incomingError }, { data: sent, error: sentError }, { data: acceptedA, error: acceptedAError }, { data: acceptedB, error: acceptedBError }] = await Promise.all([
+            const friendResults = cachedFriends?.results || await Promise.all([
                 supabaseClient.from('friends').select('*').eq('friend_id', playerId).eq('status', 'pending').order('created_at', { ascending: false }),
                 supabaseClient.from('friends').select('*').eq('player_id', playerId).eq('status', 'pending').order('created_at', { ascending: false }),
                 supabaseClient.from('friends').select('*').eq('player_id', playerId).eq('status', 'accepted'),
                 supabaseClient.from('friends').select('*').eq('friend_id', playerId).eq('status', 'accepted')
             ]);
+            const [{ data: incoming, error: incomingError }, { data: sent, error: sentError }, { data: acceptedA, error: acceptedAError }, { data: acceptedB, error: acceptedBError }] = friendResults;
             const err = incomingError || sentError || acceptedAError || acceptedBError;
             if (err) throw err;
             renderFriendRows(incomingEl, incoming || [], 'incoming');
@@ -737,11 +740,14 @@ window.addEventListener('load', () => {
         document.getElementById('profileEditArea').style.display = 'none';
         document.getElementById('editProfileBtn').style.display = targetId === playerId ? 'block' : 'none';
         try {
-            const [{ data: profile, error: profileError }, { data: scoreRows, error: scoreError }, { data: onlineRow, error: onlineError }] = await Promise.all([
+            const cachedProfile = targetId === playerId && startupCache.profile && Date.now() - startupCache.profile.time < 30000 ? startupCache.profile : null;
+            if (cachedProfile) startupCache.profile = null;
+            const profileResults = cachedProfile?.results || await Promise.all([
                 supabaseClient.from('player_profiles').select('player_id,player_name,avatar,bio,created_at').eq('player_id', targetId).maybeSingle(),
                 supabaseClient.from('leaderboard').select('score').eq('player_id', targetId).maybeSingle(),
                 supabaseClient.from('online_players').select('last_seen').eq('player_id', targetId).maybeSingle()
             ]);
+            const [{ data: profile, error: profileError }, { data: scoreRows, error: scoreError }, { data: onlineRow, error: onlineError }] = profileResults;
             if (profileError) throw profileError;
             if (scoreError) throw scoreError;
             if (onlineError) throw onlineError;
@@ -842,6 +848,26 @@ window.addEventListener('load', () => {
             (async () => {
                 const { data, error } = await supabaseClient.from('leaderboard').select('*').order('score', { ascending: false }).limit(100);
                 if (!error && data) startupCache.leaderboard = { data, time: Date.now() };
+            })(),
+            (async () => {
+                const since = new Date(Date.now() - 30000).toISOString();
+                const onlinePromise = supabaseClient.from('online_players').select('player_id,last_seen').gte('last_seen', since);
+                const friendPromise = Promise.all([
+                    supabaseClient.from('friends').select('*').eq('friend_id', playerId).eq('status', 'pending').order('created_at', { ascending: false }),
+                    supabaseClient.from('friends').select('*').eq('player_id', playerId).eq('status', 'pending').order('created_at', { ascending: false }),
+                    supabaseClient.from('friends').select('*').eq('player_id', playerId).eq('status', 'accepted'),
+                    supabaseClient.from('friends').select('*').eq('friend_id', playerId).eq('status', 'accepted')
+                ]);
+                const [onlineResult, results] = await Promise.all([onlinePromise, friendPromise]);
+                if (!onlineResult.error && results.every(result => !result.error)) startupCache.friends = { onlineRows: onlineResult.data || [], results, time: Date.now() };
+            })(),
+            (async () => {
+                const results = await Promise.all([
+                    supabaseClient.from('player_profiles').select('player_id,player_name,avatar,bio,created_at').eq('player_id', playerId).maybeSingle(),
+                    supabaseClient.from('leaderboard').select('score').eq('player_id', playerId).maybeSingle(),
+                    supabaseClient.from('online_players').select('last_seen').eq('player_id', playerId).maybeSingle()
+                ]);
+                if (results.every(result => !result.error)) startupCache.profile = { results, time: Date.now() };
             })(),
             updateOnlineStatus(),
             checkServerStatus()
