@@ -1,10 +1,9 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
-const GAME_VERSION = "17.1";
+const GAME_VERSION = "17.2";
 const SAVE_KEY = "neuralEvoSave";
 const ENABLE_HTML_PROTECTION = true; // <--- TRUE / FALSE (Включить / Выключить защиту)
-const ADMIN_PASSWORD = "6769";
 const SUPABASE_URL = 'https://kbkmueilgjmintuwkfzv.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_udGOtMD_z1cu44xJvg9wLQ_0LtfzdOS';
 let supabaseClient = null;
@@ -833,17 +832,23 @@ window.addEventListener('load', () => {
         }
     }
 
+    async function callGameAdmin(payload) {
+        if (!supabaseClient) throw new Error('Нет соединения с сервером.');
+        const { data, error } = await supabaseClient.functions.invoke('game-admin-actions', { body: payload });
+        if (error) throw new Error(data?.error || error.message || 'Ошибка запроса администратора.');
+        if (data?.error) throw new Error(data.error);
+        return data;
+    }
+
     async function sendAdminCommand(type, payload = '', targetPlayer = null) {
-        if (!supabaseClient) return;
-        const insertData = { command_type: type, payload: String(payload) };
-        if (targetPlayer) insertData.target_player = targetPlayer;
-        await supabaseClient.from('admin_commands').insert([insertData]);
+        const allowed = ['give_points', 'give_stars', 'star_rain', 'dialogue', 'spawn_global_boss'];
+        if (!allowed.includes(type)) throw new Error('Неизвестная команда.');
+        return callGameAdmin({ action: 'command', command_type: type, payload: String(payload), target_player: targetPlayer });
     }
 
     async function toggleAbuseEffect(feature, enable) {
-        if (!supabaseClient) return;
-        if (enable) { await supabaseClient.from('active_abuse').insert([{ feature: feature, payload: 'true' }]); } 
-        else { await supabaseClient.from('active_abuse').delete().eq('feature', feature); }
+        if (feature !== 'rainbow') throw new Error('Неизвестный эффект.');
+        return callGameAdmin({ action: 'toggle_abuse', feature, enabled: !!enable });
     }
 
     if (supabaseClient) {
@@ -1626,11 +1631,57 @@ window.addEventListener('load', () => {
     window.addEventListener('beforeunload', saveGame);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 
-    let adminPasswordBuffer = '';
-    function openAdminPasswordPanel() { adminPasswordBuffer = ''; document.getElementById('adminPasswordInput').value = ''; document.getElementById('adminPasswordOverlay')?.classList.add('show'); }
-    function closeAdminPasswordPanel() { adminPasswordBuffer = ''; document.getElementById('adminPasswordInput').value = ''; document.getElementById('adminPasswordOverlay')?.classList.remove('show'); }
-    document.querySelectorAll('.admin-key').forEach(btn => { btn.addEventListener('click', () => { const key = btn.dataset.key; if (key === 'clear') adminPasswordBuffer = adminPasswordBuffer.slice(0, -1); else if (key === 'ok') { if (adminPasswordBuffer === ADMIN_PASSWORD) { closeAdminPasswordPanel(); setTimeout(() => openAdminPanel(), 200); } else { showToast(t('admin_wrong_pass')); adminPasswordBuffer = ''; } } else if (adminPasswordBuffer.length < 8) adminPasswordBuffer += key; document.getElementById('adminPasswordInput').value = '•'.repeat(adminPasswordBuffer.length); }); });
+    function openAdminPasswordPanel() {
+        if (!supabaseClient) { showToast('❌ Сервер недоступен.'); return; }
+        supabaseClient.auth.getSession().then(async ({ data }) => {
+            if (data?.session) {
+                try {
+                    await callGameAdmin({ action: 'authorize' });
+                    openAdminPanel();
+                    return;
+                } catch (e) {
+                    await supabaseClient.auth.signOut();
+                }
+            }
+            document.getElementById('adminEmailInput').value = '';
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('adminAuthStatus').textContent = '';
+            document.getElementById('adminPasswordOverlay')?.classList.add('show');
+            document.getElementById('adminEmailInput')?.focus();
+        }).catch(() => {
+            document.getElementById('adminPasswordOverlay')?.classList.add('show');
+        });
+    }
+    function closeAdminPasswordPanel() {
+        document.getElementById('adminPasswordInput').value = '';
+        document.getElementById('adminPasswordOverlay')?.classList.remove('show');
+    }
     document.getElementById('adminPasswordCancel')?.addEventListener('click', closeAdminPasswordPanel);
+    document.getElementById('adminLoginBtn')?.addEventListener('click', async () => {
+        const email = document.getElementById('adminEmailInput').value.trim();
+        const password = document.getElementById('adminPasswordInput').value;
+        const status = document.getElementById('adminAuthStatus');
+        const button = document.getElementById('adminLoginBtn');
+        if (!email || !password) { status.textContent = 'Введи email и пароль Supabase Auth.'; return; }
+        button.disabled = true;
+        status.textContent = 'Проверяем права администратора...';
+        try {
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            await callGameAdmin({ action: 'authorize' });
+            closeAdminPasswordPanel();
+            openAdminPanel();
+            showToast('✅ Вход администратора выполнен.');
+        } catch (e) {
+            await supabaseClient.auth.signOut();
+            status.textContent = e.message || 'Не удалось войти.';
+        } finally {
+            button.disabled = false;
+        }
+    });
+    document.getElementById('adminPasswordInput')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('adminLoginBtn')?.click();
+    });
 
     let adminCurrentTab = 'game';
     function renderAdminBody() { 
