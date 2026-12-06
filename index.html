@@ -470,23 +470,12 @@
 
     <div class="admin-password-overlay" id="adminPasswordOverlay">
         <div class="admin-password-box">
-            <div class="admin-password-header">Введите пароль от панели</div>
-            <input type="password" id="adminPasswordInput" class="admin-password-input" readonly>
-            <div class="admin-password-keypad">
-                <button class="admin-key" data-key="1">1</button>
-                <button class="admin-key" data-key="2">2</button>
-                <button class="admin-key" data-key="3">3</button>
-                <button class="admin-key" data-key="4">4</button>
-                <button class="admin-key" data-key="5">5</button>
-                <button class="admin-key" data-key="6">6</button>
-                <button class="admin-key" data-key="7">7</button>
-                <button class="admin-key" data-key="8">8</button>
-                <button class="admin-key" data-key="9">9</button>
-                <button class="admin-key admin-key-clear" data-key="clear">⌫</button>
-                <button class="admin-key" data-key="0">0</button>
-                <button class="admin-key admin-key-ok" data-key="ok">OK</button>
-            </div>
-            <button class="admin-password-cancel" id="adminPasswordCancel">Отмена</button>
+            <div class="admin-password-header">Вход администратора</div>
+            <input type="email" id="adminEmailInput" class="admin-password-input" placeholder="Email Supabase Auth" autocomplete="username">
+            <input type="password" id="adminPasswordInput" class="admin-password-input" placeholder="Пароль Supabase Auth" autocomplete="current-password">
+            <div id="adminAuthStatus" role="status" style="min-height:20px;font-size:12px;color:#ffd966;margin:8px 0;"></div>
+            <button class="admin-password-cancel" id="adminLoginBtn" type="button">ВОЙТИ</button>
+            <button class="admin-password-cancel" id="adminPasswordCancel" type="button">Отмена</button>
         </div>
     </div>
 
@@ -556,6 +545,6 @@
         </div>
     </div>
 
-    <script type="module" src="script.js?v=17.1"></script>
+    <script type="module" src="script.js?v=17.2"></script>
 </body>
 </html>
