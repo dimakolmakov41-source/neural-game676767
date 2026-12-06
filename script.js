@@ -211,7 +211,7 @@ window.addEventListener('load', () => {
     setTimeout(checkServerStatus, 800);
     setInterval(checkServerStatus, 10000);
 
-    setTimeout(() => document.getElementById('loadingScreen')?.classList.add('hidden'), 1500);
+    // Loading screen stays visible until startup preloads finish (with a safe timeout).
     document.getElementById('menuVersion').innerText = `v${GAME_VERSION}`;
 
     let points = 10, stars = 0, totalClicks = 0, purchasedCount = 1, totalStarsEarned = 0, sessionClicks = 0, godMode = false, comboCounter = 0, gameStartTime = Date.now(), playtimeInterval = null, sleepMsgTimer = null, sleepMsgShowing = false, prestigeLevel = 0, lastSaveTime = Date.now();
@@ -372,18 +372,22 @@ window.addEventListener('load', () => {
     setTimeout(updateOnlineStatus, 1000); setInterval(updateOnlineStatus, 15000);
 
     // ЧАТ С РЕАКЦИЯМИ
+    const startupCache = { chat: null, tourney: null, leaderboard: null, friends: null };
     async function loadChatMessages() {
         if (!supabaseClient) return;
         const list = document.getElementById('chatMessages');
         if (!list) return;
         try {
-            const { data, error } = await supabaseClient.from('global_chat').select('*').order('created_at', { ascending: true }).limit(50);
+            const cachedChat = startupCache.chat && Date.now() - startupCache.chat.time < 30000 ? startupCache.chat : null;
+            startupCache.chat = null;
+            const { data, error } = cachedChat ? { data: cachedChat.data, error: null } : await supabaseClient.from('global_chat').select('*').order('created_at', { ascending: true }).limit(50);
             if (error) { list.innerHTML = `<div style="color: #ff4444; font-size: 12px; padding: 10px;">ОШИБКА ЧТЕНИЯ:<br>${error.message}<br>Код: ${error.code}</div>`; return; }
             if (!data || data.length === 0) { list.innerHTML = `<div style="color: #888; font-size: 12px; text-align: center; padding: 10px;">Сообщений пока нет...</div>`; return; }
 
             // Получаем реакции
             const messageIds = data.map(m => m.id);
-            const { data: reactions } = await supabaseClient.from('chat_reactions').select('*').in('message_id', messageIds);
+            const cachedReactions = cachedChat?.reactions;
+            const { data: reactions } = cachedReactions ? { data: cachedReactions } : await supabaseClient.from('chat_reactions').select('*').in('message_id', messageIds);
 
             const reactionsMap = {};
             if (reactions) {
@@ -454,7 +458,9 @@ window.addEventListener('load', () => {
         list.innerHTML = '<div style="text-align:center; padding:20px; color:#fff; font-weight:900;">Загрузка...</div>';
         if (!supabaseClient) return;
         const thirtySecsAgo = new Date(Date.now() - 30000).toISOString();
-        const { data, error } = await supabaseClient.from('online_players').select('*').gte('last_seen', thirtySecsAgo);
+        const cachedTourney = startupCache.tourney && Date.now() - startupCache.tourney.time < 15000 ? startupCache.tourney : null;
+        startupCache.tourney = null;
+        const { data, error } = cachedTourney ? { data: cachedTourney.data, error: null } : await supabaseClient.from('online_players').select('*').gte('last_seen', thirtySecsAgo);
         if (error || !data) { list.innerHTML = 'Ошибка загрузки'; return; }
         const others = data.filter(p => p.player_id !== playerId);
         if (others.length === 0) { list.innerHTML = '<div style="text-align:center; padding:20px; color:#fff; font-weight:900; text-shadow:-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">Никого нет в сети...</div>'; return; }
@@ -559,7 +565,9 @@ window.addEventListener('load', () => {
         const modal = document.getElementById('leaderboardModal'), list = document.getElementById('leaderboardList');
         modal.classList.add('show'); list.innerHTML = t('duel_loading');
         if (!supabaseClient) return;
-        const { data, error } = await supabaseClient.from('leaderboard').select('*').order('score', { ascending: false }).limit(100);
+        const cachedLeaderboard = startupCache.leaderboard && Date.now() - startupCache.leaderboard.time < 30000 ? startupCache.leaderboard : null;
+        startupCache.leaderboard = null;
+        const { data, error } = cachedLeaderboard ? { data: cachedLeaderboard.data, error: null } : await supabaseClient.from('leaderboard').select('*').order('score', { ascending: false }).limit(100);
         if (error || !data) { list.innerHTML = 'Ошибка загрузки'; return; }
         list.innerHTML = data.map((p, i) => `<div style="display:flex; justify-content:space-between; padding:10px 5px; border-bottom:1px solid #333; font-weight:bold; font-size:15px;"><span>${i+1}. ${escapeHTML(p.player_name)}</span> <span style="color:#ffd966;">🧠 ${formatNumber(p.score)}</span></div>`).join('');
     }
@@ -809,6 +817,58 @@ window.addEventListener('load', () => {
     document.getElementById('leaderboardBtn')?.addEventListener('click', showLeaderboard);
     document.getElementById('closeLeaderboardBtn')?.addEventListener('click', () => document.getElementById('leaderboardModal').classList.remove('show'));
     document.getElementById('submitLeaderboardBtn')?.addEventListener('click', async () => { const success = await syncLeaderboard(); if (success) { showToast('✅ Твои очки добавлены в Топ-100!'); showLeaderboard(); } else { showToast('❌ Ошибка отправки'); } });
+
+    // ===== PRELOAD MAIN GAME SECTIONS =====
+    async function preloadStartupData() {
+        if (!supabaseClient) return;
+        const now = Date.now();
+        const jobs = [
+            (async () => {
+                const { data, error } = await supabaseClient.from('global_chat').select('*').order('created_at', { ascending: true }).limit(50);
+                if (error || !data) return;
+                const ids = data.map(m => m.id);
+                let reactions = [];
+                if (ids.length) {
+                    const result = await supabaseClient.from('chat_reactions').select('*').in('message_id', ids);
+                    if (!result.error) reactions = result.data || [];
+                }
+                startupCache.chat = { data, reactions, time: Date.now() };
+            })(),
+            (async () => {
+                const since = new Date(Date.now() - 30000).toISOString();
+                const { data, error } = await supabaseClient.from('online_players').select('*').gte('last_seen', since);
+                if (!error && data) startupCache.tourney = { data, time: Date.now() };
+            })(),
+            (async () => {
+                const { data, error } = await supabaseClient.from('leaderboard').select('*').order('score', { ascending: false }).limit(100);
+                if (!error && data) startupCache.leaderboard = { data, time: Date.now() };
+            })(),
+            updateOnlineStatus(),
+            checkServerStatus()
+        ];
+        await Promise.allSettled(jobs);
+    }
+    const loadingTips = [
+        '💡 Подсказка: нажимай на мозг, чтобы получать очки!',
+        '⚡ Подсказка: покупай помощников — они приносят очки автоматически.',
+        '⭐ Подсказка: выполняй достижения, чтобы получать награды.',
+        '🎨 Подсказка: загляни в магазин и попробуй разные скины.',
+        '🏆 Подсказка: отправляй свои очки в таблицу лидеров.',
+        '👥 Подсказка: добавляй друзей по игровому ID.',
+        '🔥 Подсказка: следи за глобальными событиями и бустами.'
+    ];
+    let loadingTipIndex = Math.floor(Math.random() * loadingTips.length);
+    const loadingTipElement = document.getElementById('loadingTip');
+    if (loadingTipElement) loadingTipElement.textContent = loadingTips[loadingTipIndex];
+    const loadingTipTimer = setInterval(() => {
+        loadingTipIndex = (loadingTipIndex + 1) % loadingTips.length;
+        if (loadingTipElement) loadingTipElement.textContent = loadingTips[loadingTipIndex];
+    }, 2800);
+    const preloadTimeout = new Promise(resolve => setTimeout(resolve, 6500));
+    Promise.race([preloadStartupData(), preloadTimeout]).finally(() => {
+        clearInterval(loadingTipTimer);
+        document.getElementById('loadingScreen')?.classList.add('hidden');
+    });
 
     // ===== ADMIN ABUSE TOOL =====
     let starRainInterval = null;
