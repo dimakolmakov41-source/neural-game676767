@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>🧠 Кликер: Эволюция Нейросетей</title>
-    <link rel="stylesheet" href="style.css?v=17.1">
+    <link rel="stylesheet" href="style.css?v=17.2">
 
 
     <meta name="description" content="Кликер: Эволюция Нейросетей — бесплатная браузерная игра про развитие искусственного интеллекта. Покупай нейросети, улучшай мозг, открывай достижения и соревнуйся с друзьями.">
@@ -25,10 +25,12 @@
 </head>
 <body class="bg-early-autumn">
 
-    <div id="loadingScreen">
-        <div class="loader"></div>
+    <div id="loadingScreen" aria-live="polite">
+        <div class="loader" aria-hidden="true"></div>
         <div class="loading-text" data-i18n="loading">ЗАГРУЗКА...</div>
-        <div class="loading-sub">v17.1</div>
+        <div id="loadingTip" class="loading-tip">💡 Подсказка: нажимай на мозг, чтобы получать очки!</div>
+        <div class="loading-brand">Dima Studio</div>
+        <div class="loading-sub">V 17.2</div>
     </div>
 
     <div id="globalTicker" class="top-ticker hidden">
@@ -51,7 +53,7 @@
 
         <div id="mainMenu" class="main-menu">
             <div class="game-title" id="gameTitle" data-i18n="title">🧠 КЛИКЕР: ЭВОЛЮЦИЯ НЕЙРОСЕТЕЙ</div>
-            <div class="game-version" id="menuVersion">v17.1</div>
+            <div class="game-version" id="menuVersion">v17.2</div>
             
             <div style="text-align: center; font-size: 14px; font-weight: bold; color: #00ff41; margin-bottom: 15px; text-shadow: 0 0 5px black;">
                 🟢 Игроков в сети: <span id="onlinePlayersNum">0</span>
