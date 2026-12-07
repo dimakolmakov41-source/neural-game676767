@@ -1005,3 +1005,64 @@ body.bg-rainbow.animated-background {
     animation: rainbowBg 5s linear infinite !important;
     background-image: none !important;
 }
+
+
+/* Глобальные инструменты Abuse Tools */
+.global-announcement {
+    position: fixed;
+    z-index: 100000;
+    top: max(14px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92vw, 520px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 18px;
+    border: 2px solid #ffe66d;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #16264c, #5b267d);
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 8px 32px #000b, 0 0 24px #ffd70066;
+    animation: announcementIn .35s ease-out;
+    overflow-wrap: anywhere;
+}
+.global-announcement strong { color: #ffe66d; font-size: 13px; letter-spacing: .7px; }
+.global-announcement span { font-size: 15px; line-height: 1.4; }
+@keyframes announcementIn {
+    from { opacity: 0; transform: translate(-50%, -18px) scale(.96); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+body.bg-global-failure::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 99980;
+    pointer-events: none;
+    opacity: .42;
+    background: repeating-linear-gradient(0deg, transparent 0 5px, rgba(255,0,70,.28) 6px, transparent 7px 11px);
+    animation: globalFailureGlitch .22s steps(2, end) infinite;
+}
+body.bg-global-failure .game-container {
+    filter: saturate(.72) contrast(1.12);
+    animation: globalFailureShake 2.8s steps(1, end) infinite;
+}
+@keyframes globalFailureGlitch {
+    0% { transform: translateX(0); clip-path: inset(0 0 85% 0); }
+    25% { transform: translateX(-3px); clip-path: inset(28% 0 48% 0); }
+    50% { transform: translateX(3px); clip-path: inset(62% 0 18% 0); }
+    75% { transform: translateX(-1px); clip-path: inset(84% 0 4% 0); }
+    100% { transform: translateX(0); clip-path: inset(0 0 85% 0); }
+}
+@keyframes globalFailureShake {
+    0%, 92%, 100% { transform: translateX(0); }
+    93% { transform: translateX(-2px); }
+    95% { transform: translateX(2px); }
+    97% { transform: translateX(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.bg-global-failure .game-container,
+    body.bg-global-failure::before,
+    .global-announcement { animation: none; }
+}
