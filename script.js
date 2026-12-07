@@ -1004,7 +1004,34 @@ window.addEventListener('load', () => {
     function getFeatureMultiplier(){return (1+evolutionLevel*.05)*(FEATURE_MUTATIONS.find(m=>m.id===activeMutation)?.mult||1);}
     function openFeature(kind){document.getElementById('neuralFeaturesModal').classList.add('show');if(kind==='tasks')renderDailyTasks();else if(kind==='evolution')renderEvolution();else renderMutations();}
     async function refreshVirusBattle(){const status=document.getElementById('virusBattleStatus');if(!supabaseClient){status.textContent='Нет подключения к серверу';return;}try{await supabaseClient.rpc('neural_virus_start');const r=await supabaseClient.from('neural_virus_events').select('*').order('id',{ascending:false}).limit(1).maybeSingle();if(r.error)throw r.error;const v=r.data;if(!v)return;status.textContent=v.is_defeated?'🏆 Вирус побеждён!':v.title+' · '+formatNumber(v.hp)+' / '+formatNumber(v.max_hp)+' HP';document.getElementById('virusHpFill').style.width=(v.hp/v.max_hp*100)+'%';const a=await supabaseClient.from('neural_virus_attacks').select('damage_total').eq('event_id',v.id);document.getElementById('virusBattleStats').textContent='Урон игроков: '+formatNumber((a.data||[]).reduce((s,x)=>s+Number(x.damage_total||0),0));document.getElementById('virusAttackBtn').disabled=!v.is_active;document.getElementById('virusClaimBtn').disabled=!v.is_defeated;}catch(e){status.textContent='Ошибка: '+e.message;}}
-    async function attackGlobalVirus(){if(!supabaseClient){showToast('Нет подключения к серверу');return;}const damage=Math.max(1,Math.min(100,Math.floor(getClickPower()*getFeatureMultiplier())));const r=await supabaseClient.rpc('neural_virus_attack',{p_player_id:playerId,p_damage:damage});if(r.error)showToast(r.error.message);else showToast('⚔️ Урон: '+damage);refreshVirusBattle();}
+    async function attackGlobalVirus() {
+        const button = document.getElementById('virusAttackBtn');
+        if (!supabaseClient) { showToast('Нет подключения к серверу'); return; }
+        if (button?.disabled) return;
+        if (button) button.disabled = true;
+
+        try {
+            // getClickPower() уже учитывает бонусы эволюции и мутаций.
+            const rawDamage = Number(getClickPower());
+            const damage = Math.max(1, Math.min(100, Math.floor(Number.isFinite(rawDamage) ? rawDamage : 1)));
+            const { data, error } = await supabaseClient.rpc('neural_virus_attack', {
+                p_player_id: playerId,
+                p_damage: damage
+            });
+            if (error) throw error;
+
+            const result = Array.isArray(data) ? data[0] : data;
+            const dealt = Number(result?.damage_dealt ?? damage);
+            showToast('⚔️ Урон: ' + dealt);
+        } catch (error) {
+            const message = error?.message || 'Не удалось атаковать вирус';
+            showToast('❌ ' + message);
+            const status = document.getElementById('virusBattleStatus');
+            if (status) status.textContent = 'Ошибка атаки: ' + message;
+        } finally {
+            await refreshVirusBattle();
+        }
+    }
     async function claimVirusReward(){const r=await supabaseClient.rpc('neural_virus_claim',{p_player_id:playerId});if(r.error){showToast(r.error.message);return;}const v=Array.isArray(r.data)?r.data[0]:r.data;if(v){points+=Number(v.reward_points);stars+=Number(v.reward_stars);totalStarsEarned+=Number(v.reward_stars);saveGame();updateUI();showToast('🏆 Награда получена!');}}
     document.getElementById('evolutionFeatureBtn').onclick=()=>openFeature('evolution');document.getElementById('dailyTasksBtn').onclick=()=>openFeature('tasks');document.getElementById('mutationFeatureBtn').onclick=()=>openFeature('mutations');document.getElementById('virusFeatureBtn').onclick=()=>{document.getElementById('virusBattleModal').classList.add('show');refreshVirusBattle();};
     document.getElementById('closeNeuralFeatureBtn').onclick=()=>document.getElementById('neuralFeaturesModal').classList.remove('show');document.getElementById('closeVirusBattleBtn').onclick=()=>document.getElementById('virusBattleModal').classList.remove('show');document.getElementById('virusAttackBtn').onclick=attackGlobalVirus;document.getElementById('virusClaimBtn').onclick=claimVirusReward;
@@ -1859,12 +1886,15 @@ window.addEventListener('load', () => {
             };
 
             document.getElementById('admRainbowToggle').onclick = async () => {
-                if (activeAbuseEffects.includes('rainbow')) {
-                    await toggleAbuseEffect('rainbow', false);
-                } else {
-                    await toggleAbuseEffect('rainbow', true);
+                const enable = !activeAbuseEffects.includes('rainbow');
+                try {
+                    await toggleAbuseEffect('rainbow', enable);
+                    await loadActiveAbuse();
+                    renderAdminBody();
+                    showToast(enable ? '🌈 Радужный фон включён!' : 'Радужный фон выключен.');
+                } catch (error) {
+                    showToast('❌ ' + (error?.message || 'Не удалось изменить радужный фон.'));
                 }
-                renderAdminBody();
             };
             document.getElementById('admStarRain').onclick = () => { sendAdminCommand('star_rain'); showToast('Звездный дождь запущен!'); };
             document.getElementById('admBrainSay').onclick = () => { const v = document.getElementById('admBrainText').value; if (v) sendAdminCommand('dialogue', v); };
