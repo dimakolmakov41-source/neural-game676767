@@ -1111,6 +1111,61 @@ window.addEventListener('load', () => {
         });
     }
     function openLaboratory(){document.getElementById('laboratoryModal')?.classList.add('show');renderLaboratory();}
+    const NEURO_CONTAINER_TYPES=[
+        {id:'basic',name:'Обычный контейнер',icon:'📦',cost:25000,currency:'points',rates:{common:70,rare:25,epic:5,legendary:0}},
+        {id:'advanced',name:'Продвинутый контейнер',icon:'🧰',cost:40,currency:'stars',rates:{common:0,rare:60,epic:32,legendary:8}},
+        {id:'premium',name:'Легендарный контейнер',icon:'💠',cost:100,currency:'stars',rates:{common:0,rare:0,epic:70,legendary:30}}
+    ];
+    let neuroContainersState={inventory:{basic:0,advanced:0,premium:0},history:[]};
+    try {
+        const saved=JSON.parse(localStorage.getItem('ngNeuroContainers')||'{}');
+        neuroContainersState={inventory:{basic:0,advanced:0,premium:0,...(saved.inventory||{})},history:Array.isArray(saved.history)?saved.history.slice(0,5):[]};
+    } catch(error) { console.warn('[CONTAINERS] Повреждено сохранение контейнеров:',error); }
+    function saveNeuroContainers(){localStorage.setItem('ngNeuroContainers',JSON.stringify(neuroContainersState));}
+    function renderNeuroContainers(){
+        const body=document.getElementById('neuroContainersBody');
+        if(!body)return;
+        body.innerHTML=NEURO_CONTAINER_TYPES.map(item=>{
+            const count=Math.max(0,Number(neuroContainersState.inventory[item.id])||0);
+            const balance=item.currency==='points'?points:stars;
+            const costText=item.currency==='points'?formatNumber(item.cost)+' 🧠':item.cost+' ⭐';
+            return '<div class="neuro-container-card"><div class="neuro-container-head"><span>'+item.icon+'</span><div><b>'+item.name+'</b><small>Шанс наград: '+Object.entries(item.rates).filter(([,chance])=>chance>0).map(([rarity,chance])=>rarity+' '+chance+'%').join(' · ')+'</small></div></div><div class="neuro-container-inventory">В наличии: <strong>'+count+'</strong></div><div class="neuro-container-actions"><button class="modal-btn" data-buy-container="'+item.id+'" '+(balance<item.cost?'disabled':'')+'>Купить · '+costText+'</button><button class="modal-btn" data-open-container="'+item.id+'" '+(count<1?'disabled':'')+'>ОТКРЫТЬ</button></div></div>';
+        }).join('')+(neuroContainersState.history.length?'<div class="container-history"><b>Последние находки</b>'+neuroContainersState.history.map(entry=>'<div>'+entry+'</div>').join('')+'</div>':'');
+        body.querySelectorAll('[data-buy-container]').forEach(button=>button.onclick=()=>{
+            const item=NEURO_CONTAINER_TYPES.find(container=>container.id===button.dataset.buyContainer);
+            if(!item)return;
+            if(item.currency==='points'){if(points<item.cost)return;points-=item.cost;}
+            else {if(stars<item.cost)return;stars-=item.cost;}
+            neuroContainersState.inventory[item.id]=(Number(neuroContainersState.inventory[item.id])||0)+1;
+            saveNeuroContainers();saveGame();updateUI();renderNeuroContainers();
+            showToast('📦 Контейнер куплен!');
+        });
+        body.querySelectorAll('[data-open-container]').forEach(button=>button.onclick=()=>{
+            const item=NEURO_CONTAINER_TYPES.find(container=>container.id===button.dataset.openContainer);
+            if(!item||(Number(neuroContainersState.inventory[item.id])||0)<1)return;
+            const roll=Math.random()*100;let cursor=0,rarity='common';
+            for(const candidate of ['common','rare','epic','legendary']){cursor+=item.rates[candidate]||0;if(roll<cursor){rarity=candidate;break;}}
+            neuroContainersState.inventory[item.id]--;
+            const rewards={common:{points:30000,stars:0},rare:{points:75000,stars:5},epic:{points:180000,stars:15},legendary:{points:450000,stars:50}};
+            const reward=rewards[rarity];points+=reward.points;stars+=reward.stars;totalStarsEarned+=reward.stars;
+            let bonus='';
+            if(rarity==='epic'||rarity==='legendary'){
+                const available=FEATURE_MUTATIONS.filter(m=>!mutationOwned.includes(m.id));
+                if(available.length){const mutation=available[Math.floor(Math.random()*available.length)];mutationOwned.push(mutation.id);activeMutation=mutation.id;persistFeatures();bonus=' · мутация '+mutation.name;}
+                else {points+=rarity==='legendary'?100000:40000;bonus=' · бонусные очки';}
+            }
+            if(rarity==='legendary'){
+                laboratoryState.synaptic={expiresAt:Math.max(Date.now(),Number(laboratoryState.synaptic?.expiresAt)||0)+600000};
+                saveLaboratory();bonus+=' · усиление клика в лаборатории +10 мин';
+            }
+            const rarityNames={common:'ОБЫЧНАЯ',rare:'РЕДКАЯ',epic:'ЭПИЧЕСКАЯ',legendary:'ЛЕГЕНДАРНАЯ'};
+            const resultText=rarityNames[rarity]+': +'+formatNumber(reward.points)+'🧠 +'+reward.stars+'⭐'+bonus;
+            neuroContainersState.history.unshift(resultText);neuroContainersState.history=neuroContainersState.history.slice(0,5);
+            saveNeuroContainers();saveGame();updateUI();renderNeuroContainers();
+            showToast('📦 '+resultText);
+        });
+    }
+    function openNeuroContainers(){document.getElementById('neuroContainersModal')?.classList.add('show');renderNeuroContainers();}
     function featureToday(){return new Date().toISOString().slice(0,10);}
     function ensureDailyTasks(){if(dailyTasksState.date===featureToday()&&dailyTasksState.tasks.length)return;dailyTasksState={date:featureToday(),tasks:[{id:'clicks',title:'Сделай 100 кликов',target:100,progress:0,rewardPoints:5000,rewardStars:2,claimed:false},{id:'networks',title:'Купи 3 нейросети',target:3,progress:0,rewardPoints:12000,rewardStars:5,claimed:false},{id:'minutes',title:'Проведи в игре 10 минут',target:10,progress:0,rewardPoints:8000,rewardStars:3,claimed:false}]};}
     function persistFeatures(){localStorage.setItem('ngEvolutionLevel',String(evolutionLevel));localStorage.setItem('ngActiveMutation',activeMutation||'');localStorage.setItem('ngMutationOwned',JSON.stringify(mutationOwned));localStorage.setItem('ngDailyTasks',JSON.stringify(dailyTasksState));}
@@ -1173,7 +1228,7 @@ window.addEventListener('load', () => {
         }
     }
     async function claimVirusReward(){const r=await supabaseClient.rpc('neural_virus_claim',{p_player_id:playerId});if(r.error){showToast(r.error.message);return;}const v=Array.isArray(r.data)?r.data[0]:r.data;if(v){points+=Number(v.reward_points);stars+=Number(v.reward_stars);totalStarsEarned+=Number(v.reward_stars);saveGame();updateUI();showToast('🏆 Награда получена!');}}
-    document.getElementById('evolutionFeatureBtn').onclick=()=>openFeature('evolution');document.getElementById('dailyTasksBtn').onclick=()=>openFeature('tasks');document.getElementById('mutationFeatureBtn').onclick=()=>openFeature('mutations');document.getElementById('virusFeatureBtn').onclick=()=>{document.getElementById('virusBattleModal').classList.add('show');refreshVirusBattle();};document.getElementById('technologyTreeBtn').onclick=openTechnologyTree;document.getElementById('closeTechnologyTreeBtn').onclick=()=>document.getElementById('technologyTreeModal').classList.remove('show');document.getElementById('laboratoryBtn').onclick=openLaboratory;document.getElementById('closeLaboratoryBtn').onclick=()=>document.getElementById('laboratoryModal').classList.remove('show');
+    document.getElementById('evolutionFeatureBtn').onclick=()=>openFeature('evolution');document.getElementById('dailyTasksBtn').onclick=()=>openFeature('tasks');document.getElementById('mutationFeatureBtn').onclick=()=>openFeature('mutations');document.getElementById('virusFeatureBtn').onclick=()=>{document.getElementById('virusBattleModal').classList.add('show');refreshVirusBattle();};document.getElementById('technologyTreeBtn').onclick=openTechnologyTree;document.getElementById('closeTechnologyTreeBtn').onclick=()=>document.getElementById('technologyTreeModal').classList.remove('show');document.getElementById('laboratoryBtn').onclick=openLaboratory;document.getElementById('closeLaboratoryBtn').onclick=()=>document.getElementById('laboratoryModal').classList.remove('show');document.getElementById('neuroContainersBtn').onclick=openNeuroContainers;document.getElementById('closeNeuroContainersBtn').onclick=()=>document.getElementById('neuroContainersModal').classList.remove('show');
     document.getElementById('closeNeuralFeatureBtn').onclick=()=>document.getElementById('neuralFeaturesModal').classList.remove('show');document.getElementById('closeVirusBattleBtn').onclick=()=>document.getElementById('virusBattleModal').classList.remove('show');document.getElementById('virusAttackBtn').onclick=attackGlobalVirus;document.getElementById('virusClaimBtn').onclick=claimVirusReward;
     setInterval(()=>{if(document.getElementById('virusBattleModal')?.classList.contains('show'))refreshVirusBattle();},5000);
     setInterval(()=>{if(document.getElementById('laboratoryModal')?.classList.contains('show'))renderLaboratory();},1000);
