@@ -991,6 +991,24 @@ window.addEventListener('load', () => {
     let upgrades = []; for (let i = 0; i < 2200; i++) { upgrades.push({ id: i, name: i < neuralNames.length ? neuralNames[i] : `Нейросеть #${i + 1}`, power: i === 0 ? 1 : 1 + Math.floor(i / 10), price: i === 0 ? 20 : Math.floor(20 * Math.pow(1.17, i)), purchased: i === 0 }); }
     let currentPage = 0, ITEMS_PER_PAGE = 20, totalPages = Math.ceil(upgrades.length / ITEMS_PER_PAGE);
 
+    // ===== NEURAL GAME FEATURE SYSTEMS =====
+    let evolutionLevel=Number(localStorage.getItem('ngEvolutionLevel')||0),activeMutation=localStorage.getItem('ngActiveMutation')||null,mutationOwned=JSON.parse(localStorage.getItem('ngMutationOwned')||'[]'),dailyTasksState=JSON.parse(localStorage.getItem('ngDailyTasks')||'{"date":"","tasks":[]}');
+    const FEATURE_MUTATIONS=[{id:'swift',name:'Сверхскорость',icon:'⚡',desc:'+10% к очкам',mult:1.1},{id:'hyper',name:'Супермозг',icon:'🧠',desc:'+15% к очкам',mult:1.15},{id:'gold',name:'Золотые нейроны',icon:'💎',desc:'+20% к очкам',mult:1.2},{id:'shield',name:'Защитный импульс',icon:'🛡️',desc:'+5% к очкам',mult:1.05},{id:'auto',name:'Автосознание',icon:'🤖',desc:'+12% к очкам',mult:1.12}];
+    function featureToday(){return new Date().toISOString().slice(0,10);}
+    function ensureDailyTasks(){if(dailyTasksState.date===featureToday()&&dailyTasksState.tasks.length)return;dailyTasksState={date:featureToday(),tasks:[{id:'clicks',title:'Сделай 100 кликов',target:100,progress:0,rewardPoints:5000,rewardStars:2,claimed:false},{id:'networks',title:'Купи 3 нейросети',target:3,progress:0,rewardPoints:12000,rewardStars:5,claimed:false},{id:'minutes',title:'Проведи в игре 10 минут',target:10,progress:0,rewardPoints:8000,rewardStars:3,claimed:false}]};}
+    function persistFeatures(){localStorage.setItem('ngEvolutionLevel',String(evolutionLevel));localStorage.setItem('ngActiveMutation',activeMutation||'');localStorage.setItem('ngMutationOwned',JSON.stringify(mutationOwned));localStorage.setItem('ngDailyTasks',JSON.stringify(dailyTasksState));}
+    function updateFeatureTaskProgress(id,n=1){ensureDailyTasks();const task=dailyTasksState.tasks.find(t=>t.id===id);if(task&&!task.claimed){task.progress=Math.min(task.target,task.progress+n);persistFeatures();if(document.getElementById('neuralFeaturesModal')?.classList.contains('show')&&document.getElementById('neuralFeatureTitle')?.textContent.includes('ЗАДАНИЯ'))renderDailyTasks();}}
+    function renderDailyTasks(){ensureDailyTasks();document.getElementById('neuralFeatureTitle').textContent='🎯 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ';const body=document.getElementById('neuralFeatureBody');body.innerHTML=dailyTasksState.tasks.map(t=>'<div class="feature-task"><b>'+t.title+'</b><div class="feature-progress"><span style="width:'+Math.floor(t.progress/t.target*100)+'%"></span></div><small>'+t.progress+'/'+t.target+'</small><button class="modal-btn" data-task="'+t.id+'" '+(t.claimed||t.progress<t.target?'disabled':'')+'>'+(t.claimed?'Получено':'Забрать награду')+'</button></div>').join('');body.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{const t=dailyTasksState.tasks.find(x=>x.id===b.dataset.task);if(!t||t.claimed||t.progress<t.target)return;t.claimed=true;points+=t.rewardPoints;stars+=t.rewardStars;totalStarsEarned+=t.rewardStars;persistFeatures();saveGame();updateUI();renderDailyTasks();showToast('🎯 Награда за задание получена!');});}
+    function renderEvolution(){document.getElementById('neuralFeatureTitle').textContent='🧠 ЭВОЛЮЦИЯ МОЗГА';const stages=['Нейрон','Развивающийся мозг','Продвинутый интеллект','Сверхразум','Нейросеть нового поколения','Сингулярность'];const cost=Math.floor(25000*Math.pow(2.1,evolutionLevel));const body=document.getElementById('neuralFeatureBody');body.innerHTML='<div class="feature-hero">🧠</div><h3>'+stages[evolutionLevel]+'</h3><p>Уровень '+evolutionLevel+'/5 · бонус +'+(evolutionLevel*5)+'%</p><p>Цена: '+(evolutionLevel===5?'Максимум':formatNumber(cost)+' 🧠')+'</p><button class="modal-btn" id="evoUpgrade" '+(evolutionLevel>=5||points<cost?'disabled':'')+'>ЭВОЛЮЦИОНИРОВАТЬ</button>';document.getElementById('evoUpgrade').onclick=()=>{if(evolutionLevel>=5||points<cost)return;points-=cost;evolutionLevel++;persistFeatures();saveGame();updateUI();renderEvolution();showToast('🧠 Эволюция повышена!');};}
+    function renderMutations(){document.getElementById('neuralFeatureTitle').textContent='🧬 МУТАЦИИ МОЗГА';const choices=[...FEATURE_MUTATIONS].sort(()=>Math.random()-.5).slice(0,3);const body=document.getElementById('neuralFeatureBody');body.innerHTML='<p>Выбери одну из трёх мутаций. Цена: '+formatNumber(5000+mutationOwned.length*2500)+' 🧠</p><div class="mutation-grid">'+choices.map(m=>'<div class="feature-task"><div class="feature-hero">'+m.icon+'</div><b>'+m.name+'</b><p>'+m.desc+'</p><button class="modal-btn" data-mut="'+m.id+'">ВЫБРАТЬ</button></div>').join('')+'</div><p>Активна: '+(FEATURE_MUTATIONS.find(m=>m.id===activeMutation)?.name||'нет')+'</p>';body.querySelectorAll('[data-mut]').forEach(b=>b.onclick=()=>{const m=FEATURE_MUTATIONS.find(x=>x.id===b.dataset.mut),cost=5000+mutationOwned.length*2500;if(!m||points<cost){showToast('Недостаточно очков');return;}points-=cost;if(!mutationOwned.includes(m.id))mutationOwned.push(m.id);activeMutation=m.id;persistFeatures();saveGame();updateUI();renderMutations();showToast('🧬 Мутация активирована!');});}
+    function getFeatureMultiplier(){return (1+evolutionLevel*.05)*(FEATURE_MUTATIONS.find(m=>m.id===activeMutation)?.mult||1);}
+    function openFeature(kind){document.getElementById('neuralFeaturesModal').classList.add('show');if(kind==='tasks')renderDailyTasks();else if(kind==='evolution')renderEvolution();else renderMutations();}
+    async function refreshVirusBattle(){const status=document.getElementById('virusBattleStatus');if(!supabaseClient){status.textContent='Нет подключения к серверу';return;}try{await supabaseClient.rpc('neural_virus_start');const r=await supabaseClient.from('neural_virus_events').select('*').order('id',{ascending:false}).limit(1).maybeSingle();if(r.error)throw r.error;const v=r.data;if(!v)return;status.textContent=v.is_defeated?'🏆 Вирус побеждён!':v.title+' · '+formatNumber(v.hp)+' / '+formatNumber(v.max_hp)+' HP';document.getElementById('virusHpFill').style.width=(v.hp/v.max_hp*100)+'%';const a=await supabaseClient.from('neural_virus_attacks').select('damage_total').eq('event_id',v.id);document.getElementById('virusBattleStats').textContent='Урон игроков: '+formatNumber((a.data||[]).reduce((s,x)=>s+Number(x.damage_total||0),0));document.getElementById('virusAttackBtn').disabled=!v.is_active;document.getElementById('virusClaimBtn').disabled=!v.is_defeated;}catch(e){status.textContent='Ошибка: '+e.message;}}
+    async function attackGlobalVirus(){if(!supabaseClient){showToast('Нет подключения к серверу');return;}const damage=Math.max(1,Math.min(100,Math.floor(getClickPower()*getFeatureMultiplier())));const r=await supabaseClient.rpc('neural_virus_attack',{p_player_id:playerId,p_damage:damage});if(r.error)showToast(r.error.message);else showToast('⚔️ Урон: '+damage);refreshVirusBattle();}
+    async function claimVirusReward(){const r=await supabaseClient.rpc('neural_virus_claim',{p_player_id:playerId});if(r.error){showToast(r.error.message);return;}const v=Array.isArray(r.data)?r.data[0]:r.data;if(v){points+=Number(v.reward_points);stars+=Number(v.reward_stars);totalStarsEarned+=Number(v.reward_stars);saveGame();updateUI();showToast('🏆 Награда получена!');}}
+    document.getElementById('evolutionFeatureBtn').onclick=()=>openFeature('evolution');document.getElementById('dailyTasksBtn').onclick=()=>openFeature('tasks');document.getElementById('mutationFeatureBtn').onclick=()=>openFeature('mutations');document.getElementById('virusFeatureBtn').onclick=()=>{document.getElementById('virusBattleModal').classList.add('show');refreshVirusBattle();};
+    document.getElementById('closeNeuralFeatureBtn').onclick=()=>document.getElementById('neuralFeaturesModal').classList.remove('show');document.getElementById('closeVirusBattleBtn').onclick=()=>document.getElementById('virusBattleModal').classList.remove('show');document.getElementById('virusAttackBtn').onclick=attackGlobalVirus;document.getElementById('virusClaimBtn').onclick=claimVirusReward;
+    setInterval(()=>{if(document.getElementById('virusBattleModal')?.classList.contains('show'))refreshVirusBattle();},5000);
     function updateBrainEvolution() {
         const brain = document.getElementById('clickableObject');
         if (!brain) return;
@@ -1081,6 +1099,7 @@ window.addEventListener('load', () => {
         points -= finalPrice;
         u.purchased = true;
         purchasedCount = upgrades.filter(item => item.purchased === true).length;
+         updateFeatureTaskProgress('networks');
         try {
             saveGame();
         } catch (saveError) {
@@ -1191,8 +1210,8 @@ window.addEventListener('load', () => {
     function startAutoclicker() { if (autoclickerInterval) clearInterval(autoclickerInterval); if (!autoclickerBought) return; let rate = 10; if (autoclickerRateBonus > 0) rate = autoclickerRateBonus; autoclickerInterval = setInterval(() => { points += getClickPower(); totalClicks++; sessionClicks++; updateUI(); }, 1000 / rate); }
     setInterval(() => { let passive = 0; helpers.forEach(h => { if(h.bought) passive += (h.power * h.level); }); passive *= getCoreGlobalMultiplier() * (1 + neuralCoreHelperRank * 0.05); if(passive > 0) { points += passive; updateUI(); } }, 1000);
 
-    function canGetDailyGift() { return localStorage.getItem('dailyGiftDate') !== new Date().toISOString().slice(0, 10); }
-    function claimDailyGift() { if (!canGetDailyGift()) { showToast(t('daily_gift_already')); return; } localStorage.setItem('dailyGiftDate', new Date().toISOString().slice(0, 10)); points += 50000; stars += 25; totalStarsEarned += 25; updateUI(); saveGame(); showToast(`${t('daily_gift_got')} +50K🧠 +25⭐`); playBuySound(); updateDailyGiftUI(); }
+    function canGetDailyGift() { return localStorage.getItem('dailyGiftDate') !== featureToday(); }
+    function claimDailyGift() { if(!canGetDailyGift()){showToast(t('daily_gift_already'));return;}const today=featureToday(),yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);let streak=Number(localStorage.getItem('dailyGiftStreak')||0);streak=localStorage.getItem('dailyGiftDate')===yesterday?Math.min(7,streak+1):1;localStorage.setItem('dailyGiftDate',today);localStorage.setItem('dailyGiftStreak',String(streak));const rp=50000+(streak-1)*10000,rs=25+(streak-1)*5;points+=rp;stars+=rs;totalStarsEarned+=rs;updateUI();saveGame();showToast('🎁 Серия '+streak+'/7: +'+formatNumber(rp)+'🧠 +'+rs+'⭐');playBuySound();updateDailyGiftUI();}
     function updateDailyGiftUI() { const btn = document.getElementById('dailyGiftBtn'); if (!btn) return; if (canGetDailyGift()) { btn.style.opacity = '1'; btn.style.animation = 'dailyGiftPulse 1.5s ease-in-out infinite'; } else { btn.style.opacity = '0.5'; btn.style.animation = 'none'; } }
 
     function checkAchievements() { let newUnlocked = false; ACHIEVEMENTS.forEach(ach => { if (!unlockedAchievements.includes(ach.id) && ach.condition()) { unlockedAchievements.push(ach.id); points += ach.points; stars += ach.stars; totalStarsEarned += ach.stars; newUnlocked = true; showToast(`${t('ach_unlocked')} ${ach.name}`); playBuySound(); } }); if (newUnlocked) { localStorage.setItem('neuralAch', JSON.stringify(unlockedAchievements)); renderAchievements(); } }
@@ -1324,7 +1343,7 @@ window.addEventListener('load', () => {
     }
 
     function updateStatsUI() { document.getElementById('statTotalClicks').innerText = formatNumber(totalClicks); document.getElementById('statNeuronsBought').innerText = purchasedCount; document.getElementById('statSessionClicks').innerText = formatNumber(sessionClicks); }
-    function updatePlaytime() { const el = document.getElementById('playtime'); if (el) el.innerText = Math.max(0, Math.floor((Date.now() - gameStartTime) / 60000)); }
+    function updatePlaytime() { const mins=Math.max(0,Math.floor((Date.now()-gameStartTime)/60000));const el=document.getElementById('playtime');if(el)el.innerText=mins;ensureDailyTasks();const task=dailyTasksState.tasks.find(x=>x.id==='minutes');if(task&&!task.claimed&&mins>task.progress){task.progress=Math.min(task.target,mins);persistFeatures();} }
     function startSleepMsgTimer() { if (sleepMsgTimer) clearTimeout(sleepMsgTimer); sleepMsgTimer = setTimeout(() => { if (!sleepMsgShowing) { sleepMsgShowing = true; document.getElementById('sleepMsg')?.classList.add('show'); } }, 45000); }
     function hideSleepMsg() { if (sleepMsgTimer) clearTimeout(sleepMsgTimer); if (sleepMsgShowing) { sleepMsgShowing = false; document.getElementById('sleepMsg')?.classList.remove('show'); } startSleepMsgTimer(); }
 
@@ -1343,6 +1362,7 @@ window.addEventListener('load', () => {
 
         base *= getPrestigeMultiplier(); base *= getSkinMultiplier();
         base *= getCoreGlobalMultiplier() * (1 + neuralCoreClickRank * 0.05);
+         base *= getFeatureMultiplier();
         return Math.floor(base);
     }
 
@@ -1408,6 +1428,7 @@ window.addEventListener('load', () => {
             currentSkin, purchasedSkins,
             upgrades: upgrades.map(u => ({ purchased: u.purchased })),
             passPlayTimeSeconds, passClaimedRewards, boostEndTime, gameStartTime,
+            evolutionLevel, activeMutation, mutationOwned, dailyTasksState,
             currentSoundProfile, gameVersion: GAME_VERSION, lastSaveTime,
             saveFormat: 3, savedAt: Date.now()
         };
@@ -1468,6 +1489,11 @@ window.addEventListener('load', () => {
         if (selectedData) {
             try {
                 const d = selectedData;
+                evolutionLevel=Math.max(0,Math.min(5,Number(d.evolutionLevel)||evolutionLevel));
+                activeMutation=FEATURE_MUTATIONS.some(m=>m.id===d.activeMutation)?d.activeMutation:activeMutation;
+                if(Array.isArray(d.mutationOwned))mutationOwned=d.mutationOwned.filter(id=>FEATURE_MUTATIONS.some(m=>m.id===id));
+                if(d.dailyTasksState&&typeof d.dailyTasksState==='object')dailyTasksState=d.dailyTasksState;
+                persistFeatures();
                 console.log('[SAVE] Восстановление прогресса началось.');
                 points = d.points !== undefined ? Number(d.points) : 10;
                 stars = d.stars !== undefined ? Number(d.stars) : (d.diamonds !== undefined ? Math.floor(d.diamonds / 10) : 0);
@@ -1538,7 +1564,7 @@ window.addEventListener('load', () => {
         else if (criticalRoll < 0.045 + coreCritBonus) { finalGain *= 3; spawnFloatText(x, y - 45, '⚡ КРИТ x3!'); showToast('⚡ Критический клик x3!'); playBuySound(); }
         else if (criticalRoll < 0.065 + coreCritBonus) { finalGain *= 2; spawnFloatText(x, y - 40, '✨ КРИТ x2!'); }
         if (criticalRoll < 0.065 + coreCritBonus) { const brain = document.getElementById('clickableObject'); if (brain) { brain.classList.remove('critical-hit'); void brain.offsetWidth; brain.classList.add('critical-hit'); setTimeout(() => brain.classList.remove('critical-hit'), 450); } }
-        points += finalGain; totalClicks++; sessionClicks++; playClickSound();
+        points += finalGain; totalClicks++; sessionClicks++; updateFeatureTaskProgress('clicks'); playClickSound();
         spawnParticles(x, y);
         
         if (Math.random() < starsData.chance) { 
