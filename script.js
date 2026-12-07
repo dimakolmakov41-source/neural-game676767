@@ -898,15 +898,70 @@ window.addEventListener('load', () => {
 
     // ===== ADMIN ABUSE TOOL =====
     let starRainInterval = null;
+    let digitalRainCanvas = null, digitalRainFrame = null, digitalRainResizeHandler = null;
 
     async function loadActiveAbuse() {
         if (!supabaseClient) return;
-        const { data } = await supabaseClient.from('active_abuse').select('*');
-        if (data) { activeAbuseEffects = data.map(d => d.feature); applyAbuseEffects(); }
+        const { data, error } = await supabaseClient.from('active_abuse').select('feature');
+        if (error) { console.error('[ABUSE] Не удалось загрузить эффекты:', error.message); return; }
+        if (data) { activeAbuseEffects = [...new Set(data.map(d => d.feature))]; applyAbuseEffects(); }
     }
-    
+
+    function stopDigitalRain() {
+        if (digitalRainFrame) cancelAnimationFrame(digitalRainFrame);
+        digitalRainFrame = null;
+        if (digitalRainResizeHandler) window.removeEventListener('resize', digitalRainResizeHandler);
+        digitalRainResizeHandler = null;
+        digitalRainCanvas?.remove();
+        digitalRainCanvas = null;
+    }
+
+    function startDigitalRain() {
+        if (digitalRainCanvas) return;
+        const canvas = document.createElement('canvas');
+        canvas.id = 'globalDigitalRain';
+        canvas.setAttribute('aria-hidden', 'true');
+        canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99990;opacity:.72;';
+        document.body.appendChild(canvas);
+        digitalRainCanvas = canvas;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { stopDigitalRain(); return; }
+        const chars = '01アイウエオカキクケコサシスセソタチツテト';
+        const fontSize = 15;
+        let drops = [];
+        const resize = () => {
+            const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+            canvas.width = Math.floor(window.innerWidth * ratio);
+            canvas.height = Math.floor(window.innerHeight * ratio);
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+            drops = Array(Math.ceil(window.innerWidth / fontSize)).fill(1);
+        };
+        digitalRainResizeHandler = resize;
+        window.addEventListener('resize', resize);
+        resize();
+        const draw = () => {
+            if (!activeAbuseEffects.includes('digital_rain') || !digitalRainCanvas) { stopDigitalRain(); return; }
+            ctx.fillStyle = 'rgba(0,0,0,0.07)';
+            ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+            ctx.fillStyle = '#20ff72';
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                const char = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > window.innerHeight && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+            digitalRainFrame = requestAnimationFrame(draw);
+        };
+        digitalRainFrame = requestAnimationFrame(draw);
+    }
+
     function applyAbuseEffects() {
-        if (activeAbuseEffects.includes('rainbow')) { document.body.classList.add('bg-rainbow'); } else { document.body.classList.remove('bg-rainbow'); }
+        const body = document.body;
+        body.classList.toggle('bg-rainbow', activeAbuseEffects.includes('rainbow'));
+        body.classList.toggle('bg-global-failure', activeAbuseEffects.includes('global_failure'));
+        if (activeAbuseEffects.includes('digital_rain')) startDigitalRain();
+        else stopDigitalRain();
     }
 
     function showBrainSpeech(text) {
@@ -918,6 +973,24 @@ window.addEventListener('load', () => {
         }
     }
 
+    function showGlobalAnnouncement(message) {
+        const text = String(message || '').trim().slice(0, 300);
+        if (!text) return;
+        document.getElementById('globalAnnouncementNotice')?.remove();
+        const notice = document.createElement('div');
+        notice.id = 'globalAnnouncementNotice';
+        notice.className = 'global-announcement';
+        notice.setAttribute('role', 'alert');
+        notice.setAttribute('aria-live', 'assertive');
+        const title = document.createElement('strong');
+        title.textContent = '📢 ГЛОБАЛЬНОЕ ОБЪЯВЛЕНИЕ';
+        const body = document.createElement('span');
+        body.textContent = text;
+        notice.append(title, body);
+        document.body.appendChild(notice);
+        window.setTimeout(() => notice.remove(), 10000);
+    }
+
     async function callGameAdmin(payload) {
         if (!supabaseClient) throw new Error('Нет соединения с сервером.');
         const { data, error } = await supabaseClient.functions.invoke('game-admin-actions', { body: payload });
@@ -927,13 +1000,14 @@ window.addEventListener('load', () => {
     }
 
     async function sendAdminCommand(type, payload = '', targetPlayer = null) {
-        const allowed = ['give_points', 'give_stars', 'star_rain', 'dialogue', 'spawn_global_boss'];
+        const allowed = ['give_points', 'give_stars', 'star_rain', 'dialogue', 'spawn_global_boss', 'global_announcement'];
         if (!allowed.includes(type)) throw new Error('Неизвестная команда.');
         return callGameAdmin({ action: 'command', command_type: type, payload: String(payload), target_player: targetPlayer });
     }
 
     async function toggleAbuseEffect(feature, enable) {
-        if (feature !== 'rainbow') throw new Error('Неизвестный эффект.');
+        const allowed = ['rainbow', 'global_failure', 'digital_rain'];
+        if (!allowed.includes(feature)) throw new Error('Неизвестный эффект.');
         return callGameAdmin({ action: 'toggle_abuse', feature, enabled: !!enable });
     }
 
@@ -953,6 +1027,7 @@ window.addEventListener('load', () => {
                 if (cmd.command_type === 'give_stars') { stars += parseInt(cmd.payload); totalStarsEarned += parseInt(cmd.payload); updateUI(); showToast(`👑 Разработчик дал вам +${cmd.payload}⭐!`); }
                 if (cmd.command_type === 'star_rain') { startStarRain(); }
                 if (cmd.command_type === 'dialogue') { showBrainSpeech(cmd.payload); }
+                if (cmd.command_type === 'global_announcement') { showGlobalAnnouncement(cmd.payload); }
                 // Голосование отключено в тестовой сборке.
                 if (cmd.command_type === 'spawn_global_boss') { spawnBoss(); showToast(t('global_boss_spawned')); }
             })
@@ -1864,6 +1939,21 @@ window.addEventListener('load', () => {
                     <button id="admBrainSay" style="background:#888;">Начать</button>
                 </div>
                 <div class="admin-item">
+                    <span>Глобальный сбой</span>
+                    <button id="admGlobalFailureToggle" style="background:#888;">${activeAbuseEffects.includes('global_failure') ? 'Отключить' : 'Запустить'}</button>
+                </div>
+                <div class="admin-item">
+                    <span>Цифровой дождь</span>
+                    <button id="admDigitalRainToggle" style="background:#888;">${activeAbuseEffects.includes('digital_rain') ? 'Отключить' : 'Запустить'}</button>
+                </div>
+                <div class="admin-item">
+                    <span>Глобальное объявление</span>
+                    <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
+                        <textarea id="admAnnouncementText" class="admin-input" maxlength="300" rows="3" placeholder="Сообщение для всех игроков..." style="width:100%;text-align:left;resize:vertical;"></textarea>
+                        <button id="admGlobalAnnouncement" style="background:#168c45;">Отправить всем</button>
+                    </div>
+                </div>
+                <div class="admin-item">
                     <span>Запустить босса</span>
                     <button id="admGlobalBoss" style="background:#888;">Начать</button>
                 </div>
@@ -1898,6 +1988,34 @@ window.addEventListener('load', () => {
             };
             document.getElementById('admStarRain').onclick = () => { sendAdminCommand('star_rain'); showToast('Звездный дождь запущен!'); };
             document.getElementById('admBrainSay').onclick = () => { const v = document.getElementById('admBrainText').value; if (v) sendAdminCommand('dialogue', v); };
+            document.getElementById('admGlobalFailureToggle').onclick = async () => {
+                const enable = !activeAbuseEffects.includes('global_failure');
+                try {
+                    await toggleAbuseEffect('global_failure', enable);
+                    await loadActiveAbuse();
+                    renderAdminBody();
+                    showToast(enable ? '⚠️ Глобальный сбой запущен!' : 'Глобальный сбой остановлен.');
+                } catch (error) { showToast('❌ ' + (error?.message || 'Не удалось изменить эффект.')); }
+            };
+            document.getElementById('admDigitalRainToggle').onclick = async () => {
+                const enable = !activeAbuseEffects.includes('digital_rain');
+                try {
+                    await toggleAbuseEffect('digital_rain', enable);
+                    await loadActiveAbuse();
+                    renderAdminBody();
+                    showToast(enable ? '💻 Цифровой дождь запущен!' : 'Цифровой дождь остановлен.');
+                } catch (error) { showToast('❌ ' + (error?.message || 'Не удалось изменить эффект.')); }
+            };
+            document.getElementById('admGlobalAnnouncement').onclick = async () => {
+                const input = document.getElementById('admAnnouncementText');
+                const message = input?.value.trim();
+                if (!message) { showToast('Напиши текст объявления.'); return; }
+                try {
+                    await sendAdminCommand('global_announcement', message);
+                    input.value = '';
+                    showToast('📢 Объявление отправлено всем игрокам!');
+                } catch (error) { showToast('❌ ' + (error?.message || 'Не удалось отправить объявление.')); }
+            };
             document.getElementById('admGlobalBoss').onclick = () => sendAdminCommand('spawn_global_boss');
         }
     }
