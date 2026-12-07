@@ -1104,6 +1104,7 @@ window.addEventListener('load', () => {
             points-=item.cost;
             laboratoryState[item.id]={expiresAt:Date.now()+item.duration};
             saveLaboratory();
+            saveGame();
             updateUI();
             renderLaboratory();
             showToast('🧪 Эксперимент запущен: '+item.name);
@@ -1133,13 +1134,14 @@ window.addEventListener('load', () => {
             points-=cost;
             technologyTreeState[node.id]=level+1;
             saveTechnologyTree();
+            saveGame();
             updateUI();
             renderTechnologyTree();
             showToast('🌳 Технология улучшена: '+node.name);
         });
     }
     function openTechnologyTree(){document.getElementById('technologyTreeModal')?.classList.add('show');renderTechnologyTree();}
-    function getFeatureMultiplier(){return (1+evolutionLevel*.05)*(FEATURE_MUTATIONS.find(m=>m.id===activeMutation)?.mult||1)*getLabMultiplier('mutation');}
+    function getFeatureMultiplier(){const mutationBonus=FEATURE_MUTATIONS.find(m=>m.id===activeMutation)?.mult||1;return (1+evolutionLevel*.05)*(1+(mutationBonus-1)*getLabMultiplier('mutation'));}
     function openFeature(kind){document.getElementById('neuralFeaturesModal').classList.add('show');if(kind==='tasks')renderDailyTasks();else if(kind==='evolution')renderEvolution();else renderMutations();}
     async function refreshVirusBattle(){const status=document.getElementById('virusBattleStatus');if(!supabaseClient){status.textContent='Нет подключения к серверу';return;}try{await supabaseClient.rpc('neural_virus_start');const r=await supabaseClient.from('neural_virus_events').select('*').order('id',{ascending:false}).limit(1).maybeSingle();if(r.error)throw r.error;const v=r.data;if(!v)return;status.textContent=v.is_defeated?'🏆 Вирус побеждён!':v.title+' · '+formatNumber(v.hp)+' / '+formatNumber(v.max_hp)+' HP';document.getElementById('virusHpFill').style.width=(v.hp/v.max_hp*100)+'%';const a=await supabaseClient.from('neural_virus_attacks').select('damage_total').eq('event_id',v.id);document.getElementById('virusBattleStats').textContent='Урон игроков: '+formatNumber((a.data||[]).reduce((s,x)=>s+Number(x.damage_total||0),0));document.getElementById('virusAttackBtn').disabled=!v.is_active;document.getElementById('virusClaimBtn').disabled=!v.is_defeated;}catch(e){status.textContent='Ошибка: '+e.message;}}
     async function attackGlobalVirus() {
