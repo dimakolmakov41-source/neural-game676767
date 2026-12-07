@@ -1129,7 +1129,8 @@ window.addEventListener('load', () => {
             const count=Math.max(0,Number(neuroContainersState.inventory[item.id])||0);
             const balance=item.currency==='points'?points:stars;
             const costText=item.currency==='points'?formatNumber(item.cost)+' 🧠':item.cost+' ⭐';
-            return '<div class="neuro-container-card"><div class="neuro-container-head"><span>'+item.icon+'</span><div><b>'+item.name+'</b><small>Шанс наград: '+Object.entries(item.rates).filter(([,chance])=>chance>0).map(([rarity,chance])=>rarity+' '+chance+'%').join(' · ')+'</small></div></div><div class="neuro-container-inventory">В наличии: <strong>'+count+'</strong></div><div class="neuro-container-actions"><button class="modal-btn" data-buy-container="'+item.id+'" '+(balance<item.cost?'disabled':'')+'>Купить · '+costText+'</button><button class="modal-btn" data-open-container="'+item.id+'" '+(count<1?'disabled':'')+'>ОТКРЫТЬ</button></div></div>';
+            const rarityLabels={common:'обычная',rare:'редкая',epic:'эпическая',legendary:'легендарная'};
+            return '<div class="neuro-container-card"><div class="neuro-container-head"><span>'+item.icon+'</span><div><b>'+item.name+'</b><small>Шанс наград: '+Object.entries(item.rates).filter(([,chance])=>chance>0).map(([rarity,chance])=>rarityLabels[rarity]+' '+chance+'%').join(' · ')+'</small></div></div><div class="neuro-container-inventory">В наличии: <strong>'+count+'</strong></div><div class="neuro-container-actions"><button class="modal-btn" data-buy-container="'+item.id+'" '+(balance<item.cost?'disabled':'')+'>Купить · '+costText+'</button><button class="modal-btn" data-open-container="'+item.id+'" '+(count<1?'disabled':'')+'>ОТКРЫТЬ</button></div></div>';
         }).join('')+(neuroContainersState.history.length?'<div class="container-history"><b>Последние находки</b>'+neuroContainersState.history.map(entry=>'<div>'+entry+'</div>').join('')+'</div>':'');
         body.querySelectorAll('[data-buy-container]').forEach(button=>button.onclick=()=>{
             const item=NEURO_CONTAINER_TYPES.find(container=>container.id===button.dataset.buyContainer);
@@ -1152,7 +1153,7 @@ window.addEventListener('load', () => {
             if(rarity==='epic'||rarity==='legendary'){
                 const available=FEATURE_MUTATIONS.filter(m=>!mutationOwned.includes(m.id));
                 if(available.length){const mutation=available[Math.floor(Math.random()*available.length)];mutationOwned.push(mutation.id);activeMutation=mutation.id;persistFeatures();bonus=' · мутация '+mutation.name;}
-                else {points+=rarity==='legendary'?100000:40000;bonus=' · бонусные очки';}
+                else {const extraPoints=rarity==='legendary'?100000:40000;points+=extraPoints;bonus=' · +'+formatNumber(extraPoints)+'🧠 вместо мутации';}
             }
             if(rarity==='legendary'){
                 laboratoryState.synaptic={expiresAt:Math.max(Date.now(),Number(laboratoryState.synaptic?.expiresAt)||0)+600000};
