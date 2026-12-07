@@ -1081,3 +1081,16 @@ body.bg-global-failure .game-container {
 .tech-node-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #ffe58a; font-size: 11px; }
 .tech-node-footer .modal-btn { width: auto; min-width: 150px; margin: 0; padding: 8px 10px; font-size: 11px; }
 .tech-node-footer .modal-btn:disabled { opacity: .5; }
+
+
+/* Лаборатория экспериментов */
+.lab-intro { margin: 4px 0 12px; color: #c9d8ff; font-size: 13px; line-height: 1.45; }
+.lab-experiment { padding: 12px; margin: 10px 0; border: 1px solid #5b9e9a; border-radius: 14px; background: linear-gradient(135deg, #102d35, #173b55); text-align: left; }
+.lab-experiment-head { display: flex; align-items: center; gap: 10px; }
+.lab-experiment-head>span { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 12px; background: #092027; font-size: 26px; }
+.lab-experiment-head div { display: flex; flex-direction: column; gap: 4px; }
+.lab-experiment-head b { color: #fff; font-size: 13px; }
+.lab-experiment-head small { color: #c5e5e9; font-size: 11px; line-height: 1.35; }
+.lab-experiment-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; color: #ffe58a; font-size: 11px; }
+.lab-experiment-footer .modal-btn { width: auto; min-width: 130px; margin: 0; padding: 8px 10px; font-size: 11px; }
+.lab-experiment-footer .modal-btn:disabled { opacity: .5; }
