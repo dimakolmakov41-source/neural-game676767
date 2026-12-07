@@ -1066,3 +1066,18 @@ body.bg-global-failure .game-container {
     body.bg-global-failure::before,
     .global-announcement { animation: none; }
 }
+
+
+/* Древо технологий */
+.tech-tree-intro { margin: 4px 0 12px; color: #c9d8ff; font-size: 13px; line-height: 1.45; }
+.tech-node { padding: 12px; margin: 10px 0; border: 1px solid #6c83d8; border-radius: 14px; background: linear-gradient(135deg, #102447, #29265c); text-align: left; }
+.tech-node-head { display: flex; align-items: center; gap: 10px; }
+.tech-node-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 12px; background: #10152d; font-size: 26px; }
+.tech-node-head div { display: flex; flex-direction: column; gap: 4px; }
+.tech-node-head b { color: #fff; font-size: 13px; }
+.tech-node-head small { color: #c2ccef; font-size: 11px; line-height: 1.35; }
+.tech-node-progress { height: 8px; margin: 12px 0 8px; border-radius: 20px; overflow: hidden; background: #080f20; }
+.tech-node-progress span { display: block; height: 100%; background: linear-gradient(90deg, #25d6ff, #a46aff); transition: width .2s ease; }
+.tech-node-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #ffe58a; font-size: 11px; }
+.tech-node-footer .modal-btn { width: auto; min-width: 150px; margin: 0; padding: 8px 10px; font-size: 11px; }
+.tech-node-footer .modal-btn:disabled { opacity: .5; }
