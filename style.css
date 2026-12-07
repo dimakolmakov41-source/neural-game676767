@@ -998,3 +998,10 @@ body.bg-rainbow .game-container {
     border-color: rgba(255, 255, 255, 0.6) !important;
     box-shadow: 0 0 28px rgba(255, 255, 255, 0.22), 0 0 48px rgba(255, 0, 180, 0.18) !important;
 }
+
+
+/* Rainbow admin effect must take priority over selectable animated backgrounds. */
+body.bg-rainbow.animated-background {
+    animation: rainbowBg 5s linear infinite !important;
+    background-image: none !important;
+}
