@@ -1230,7 +1230,7 @@ button:active, .menu-btn:active, .action-btn:active, .modal-btn:active {
 
 /* Corner buttons subtle transparency */
 .corner-news-btn, .corner-chat-btn, .corner-tourney-btn, .shop-orb-btn {
-    opacity: .86;
+    opacity: .78;
     transition: opacity .2s ease, transform .2s ease, filter .2s ease;
 }
 .corner-news-btn:hover, .corner-chat-btn:hover, .corner-tourney-btn:hover, .shop-orb-btn:hover {
@@ -1238,6 +1238,6 @@ button:active, .menu-btn:active, .action-btn:active, .modal-btn:active {
 }
 @media (hover: none) {
     .corner-news-btn:active, .corner-chat-btn:active, .corner-tourney-btn:active, .shop-orb-btn:active {
-        opacity: .96;
+        opacity: .92;
     }
 }
