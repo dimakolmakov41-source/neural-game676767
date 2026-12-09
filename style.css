@@ -1215,7 +1215,7 @@ button, .menu-btn, .action-btn, .modal-btn, .shop-item, .neural-category,
 button:active, .menu-btn:active, .action-btn:active, .modal-btn:active {
     transform: translateY(1px) scale(.985);
 }
-.modal-overlay, .pass-overlay, .tourney-overlay, .neural-shop-overlay {
+.modal-overlay, .tourney-overlay, .neural-shop-overlay {
     transition: opacity .22s ease, visibility .22s ease;
 }
 @media (prefers-reduced-motion: reduce) {
