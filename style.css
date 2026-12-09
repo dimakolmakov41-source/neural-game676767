@@ -1111,3 +1111,122 @@ body.bg-global-failure .game-container {
 .container-history { margin-top: 14px; padding: 10px; border-radius: 12px; background: #0c142a; text-align: left; font-size: 11px; }
 .container-history b { display: block; margin-bottom: 6px; color: #ffe58a; }
 .container-history div { padding: 5px 0; border-top: 1px solid #ffffff20; overflow-wrap: anywhere; }
+
+
+/* Neural Game main menu redesign — presentation only; existing control IDs and handlers stay intact. */
+#mainMenu.main-menu {
+    position: relative;
+    isolation: isolate;
+    text-align: center;
+    padding: 18px 13px 12px;
+    border: 1px solid rgba(113, 170, 255, .48);
+    border-radius: 30px;
+    background: linear-gradient(155deg, rgba(8, 20, 52, .94), rgba(13, 19, 53, .88) 52%, rgba(35, 18, 68, .9));
+    box-shadow: 0 0 28px rgba(40, 113, 255, .2), inset 0 0 28px rgba(83, 106, 255, .09);
+    overflow: hidden;
+}
+#mainMenu.main-menu::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -35% -20% auto;
+    height: 310px;
+    background: radial-gradient(ellipse, rgba(35, 112, 255, .28), transparent 68%);
+    pointer-events: none;
+}
+#mainMenu .menu-hero { position: relative; }
+#mainMenu .menu-hero-kicker {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin: 0 auto 9px; padding: 6px 11px;
+    border: 1px solid rgba(106, 169, 255, .35); border-radius: 30px;
+    background: rgba(8, 22, 57, .72); color: #a9d8ff;
+    font-size: 9px; font-weight: 900; letter-spacing: 2px;
+}
+#mainMenu .menu-live-dot {
+    display: inline-block; width: 8px; height: 8px; flex: 0 0 8px;
+    border-radius: 50%; background: #38f58b;
+    box-shadow: 0 0 9px #38f58b, 0 0 18px rgba(56,245,139,.65);
+}
+#mainMenu .game-title {
+    max-width: 100%; color: #e8f4ff; font-size: clamp(20px, 5.2vw, 29px);
+    line-height: 1.12; font-weight: 1000; letter-spacing: .3px;
+    text-shadow: 0 0 10px #368bff, 0 0 25px rgba(141,77,255,.75);
+    animation: none;
+}
+#mainMenu .game-version { margin: 7px 0 0; color: #a9c5ff; font-size: 12px; }
+#mainMenu .menu-brain-stage {
+    position: relative; width: min(190px, 52vw); height: min(155px, 42vw);
+    min-height: 118px; margin: 1px auto 0;
+    display: grid; place-items: center;
+}
+#mainMenu .menu-brain-icon {
+    position: relative; z-index: 2; font-size: clamp(72px, 19vw, 105px);
+    line-height: 1; filter: drop-shadow(0 0 9px #23baff) drop-shadow(0 0 22px #8b4dff);
+    animation: menuBrainFloat 3.8s ease-in-out infinite;
+}
+#mainMenu .menu-brain-glow {
+    position: absolute; width: 68%; height: 52%; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,190,255,.32), rgba(118,65,255,.14) 48%, transparent 72%);
+    filter: blur(13px);
+}
+#mainMenu .menu-brain-orbit {
+    position: absolute; left: 50%; top: 50%; border: 1px solid rgba(60,185,255,.65);
+    border-radius: 50%; transform: translate(-50%,-50%) rotate(-22deg);
+    box-shadow: 0 0 9px rgba(36,155,255,.35);
+}
+#mainMenu .menu-brain-orbit-one { width: 95%; height: 43%; }
+#mainMenu .menu-brain-orbit-two { width: 72%; height: 78%; transform: translate(-50%,-50%) rotate(54deg); border-color: rgba(176,91,255,.6); }
+#mainMenu .menu-brain-particle { position: absolute; z-index: 3; color: #8beaff; text-shadow: 0 0 12px #42caff; font-size: 18px; }
+#mainMenu .menu-particle-one { top: 17%; left: 13%; }
+#mainMenu .menu-particle-two { right: 12%; bottom: 20%; color: #d7a4ff; }
+#mainMenu .menu-particle-three { top: 5%; right: 25%; font-size: 25px; }
+#mainMenu .menu-online-status {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 0 auto 12px; padding: 8px 15px; border-radius: 30px;
+    border: 1px solid rgba(53,245,139,.42); background: rgba(3,31,34,.78);
+    color: #6dffad; font-size: 13px; font-weight: 850;
+    box-shadow: 0 0 15px rgba(53,245,139,.1);
+}
+#mainMenu .menu-actions-grid { position: relative; display: flex; flex-direction: column; gap: 8px; }
+#mainMenu .menu-buttons-row {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px; margin: 0;
+}
+#mainMenu .menu-buttons-row.menu-row-full { grid-template-columns: minmax(0,1fr); }
+#mainMenu .menu-btn {
+    min-width: 0; min-height: 49px; padding: 11px 8px;
+    border-radius: 16px; border-width: 1px; border-color: rgba(130,190,255,.8);
+    background: linear-gradient(135deg, rgba(13,56,112,.95), rgba(34,39,103,.95));
+    box-shadow: 0 5px 15px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.16);
+    font-size: clamp(12px, 3.2vw, 15px); line-height: 1.2;
+    opacity: 1; transform: none; animation: none;
+    transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+}
+#mainMenu .menu-btn:active { transform: scale(.97); filter: brightness(1.2); }
+#mainMenu .menu-btn-primary {
+    border-color: #3bd7ff; background: linear-gradient(135deg,#0757a8,#123c89);
+    box-shadow: 0 0 13px rgba(0,181,255,.27), inset 0 1px 0 rgba(255,255,255,.2);
+}
+#mainMenu .menu-btn-gift {
+    border-color: #d39aff; background: linear-gradient(135deg,#7736c9,#a13fcb);
+    box-shadow: 0 0 15px rgba(187,93,255,.3), inset 0 1px 0 rgba(255,255,255,.2);
+}
+#mainMenu .neural-core-menu-btn {
+    border-color: #bd8cff; background: linear-gradient(120deg,#27206e,#642c9a);
+}
+#mainMenu .menu-footer-note {
+    margin-top: 13px; color: rgba(176,205,255,.68);
+    font-size: 9px; font-weight: 900; letter-spacing: 2px;
+}
+#mainMenu .menu-footer-note span { color: #a77bff; text-shadow: 0 0 9px #9d68ff; }
+@keyframes menuBrainFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.035); } }
+@media (max-width: 380px) {
+    #mainMenu.main-menu { padding: 14px 9px 10px; border-radius: 23px; }
+    #mainMenu .menu-brain-stage { height: 112px; min-height: 112px; }
+    #mainMenu .menu-btn { min-height: 45px; padding: 9px 5px; font-size: 11px; }
+    #mainMenu .menu-online-status { margin-bottom: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #mainMenu .menu-brain-icon { animation: none; }
+    #mainMenu .menu-btn { transition: none; }
+}

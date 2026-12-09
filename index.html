@@ -52,32 +52,47 @@
         </div>
 
         <div id="mainMenu" class="main-menu">
-            <div class="game-title" id="gameTitle" data-i18n="title">🧠 КЛИКЕР: ЭВОЛЮЦИЯ НЕЙРОСЕТЕЙ</div>
-            <div class="game-version" id="menuVersion">v17.2</div>
-            
-            <div style="text-align: center; font-size: 14px; font-weight: bold; color: #00ff41; margin-bottom: 15px; text-shadow: 0 0 5px black;">
-                🟢 Игроков в сети: <span id="onlinePlayersNum">0</span>
+            <div class="menu-hero">
+                <div class="menu-hero-kicker"><span class="menu-live-dot"></span> DIMA STUDIO · NEURAL GAME</div>
+                <div class="game-title" id="gameTitle" data-i18n="title">🧠 КЛИКЕР: ЭВОЛЮЦИЯ НЕЙРОСЕТЕЙ</div>
+                <div class="game-version" id="menuVersion">v17.2</div>
+                <div class="menu-brain-stage" aria-hidden="true">
+                    <div class="menu-brain-orbit menu-brain-orbit-one"></div>
+                    <div class="menu-brain-orbit menu-brain-orbit-two"></div>
+                    <div class="menu-brain-glow"></div>
+                    <div class="menu-brain-icon">🧠</div>
+                    <span class="menu-brain-particle menu-particle-one">✦</span>
+                    <span class="menu-brain-particle menu-particle-two">✧</span>
+                    <span class="menu-brain-particle menu-particle-three">·</span>
+                </div>
+                <div class="menu-online-status">
+                    <span class="menu-live-dot"></span>
+                    <span>Игроков в сети: <strong id="onlinePlayersNum">0</strong></span>
+                </div>
             </div>
 
-            <div class="menu-buttons-row">
-                <div class="menu-btn" id="playBtn" data-i18n="play">🎮 ИГРАТЬ</div>
-                <div class="menu-btn" id="settingsBtn" data-i18n="settings">⚙️ НАСТРОЙКИ</div>
+            <div class="menu-actions-grid">
+                <div class="menu-buttons-row">
+                    <div class="menu-btn menu-btn-primary" id="playBtn" data-i18n="play">🎮 ИГРАТЬ</div>
+                    <div class="menu-btn" id="settingsBtn" data-i18n="settings">⚙️ НАСТРОЙКИ</div>
+                </div>
+                <div class="menu-buttons-row">
+                    <div class="menu-btn" id="shareBtn" data-i18n="share">📤 ПОДЕЛИТЬСЯ</div>
+                    <div class="menu-btn menu-btn-gift" id="dailyGiftBtn" data-i18n="daily_gift">🎁 ПОДАРОК</div>
+                </div>
+                <div class="menu-buttons-row menu-row-full">
+                    <div class="menu-btn" id="prestigeBtn" data-i18n="prestige">🌟 ПЕРЕРОЖДЕНИЕ</div>
+                </div>
+                <div class="menu-buttons-row menu-row-full">
+                    <div class="menu-btn neural-core-menu-btn" id="neuralCoreBtn" data-i18n="core_menu">🧠 ЯДРО НЕЙРОСЕТИ</div>
+                </div>
+                <div class="menu-buttons-row">
+                    <div class="menu-btn" id="friendsBtn">👥 ДРУЗЬЯ</div>
+                    <div class="menu-btn" id="myProfileBtn">👤 МОЙ ПРОФИЛЬ</div>
+                </div>
             </div>
-            <div class="menu-buttons-row">
-                <div class="menu-btn" id="shareBtn" data-i18n="share">📤 ПОДЕЛИТЬСЯ</div>
-                <div class="menu-btn" id="dailyGiftBtn" data-i18n="daily_gift">🎁 ПОДАРОК</div>
-            </div>
-            <div class="menu-buttons-row">
-                <div class="menu-btn" id="prestigeBtn" data-i18n="prestige">🌟 ПЕРЕРОЖДЕНИЕ</div>
-            </div>
-            <div class="menu-buttons-row">
-                <div class="menu-btn neural-core-menu-btn" id="neuralCoreBtn" data-i18n="core_menu">🧠 ЯДРО НЕЙРОСЕТИ</div>
-            </div>
-            <div class="menu-buttons-row">
-                <div class="menu-btn" id="friendsBtn">👥 ДРУЗЬЯ</div>
-                <div class="menu-btn" id="myProfileBtn">👤 МОЙ ПРОФИЛЬ</div>
-            </div>
-</div>
+            <div class="menu-footer-note"><span>✦</span> РАЗВИВАЙ СВОЮ НЕЙРОСЕТЬ <span>✦</span></div>
+        </div>
 
         <div id="gameInterface" class="game-interface hidden">
             <div class="top-bar"><div>🧠 <span id="points">10</span></div><div>⚡ <span id="power">1</span></div></div>
