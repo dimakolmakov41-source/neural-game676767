@@ -44,7 +44,7 @@ function applyTranslations() {
     document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
     document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel)); });
     const r1 = document.getElementById('robotText1'); if (r1) r1.innerHTML = t('robot1'); const r2 = document.getElementById('robotText2'); if (r2) r2.innerHTML = t('robot2'); const tt = document.getElementById('tutorialText'); if (tt) tt.innerHTML = t('tutorial_text');
-    if (typeof updateBoostUI === 'function') updateBoostUI(); if (typeof applyPassStyle === 'function') applyPassStyle(); if (typeof applyTheme === 'function') applyTheme(); if (typeof updatePassEndTimer === 'function') updatePassEndTimer(); if (typeof updateAutoClickerUI === 'function') updateAutoClickerUI();
+    if (typeof updateBoostUI === 'function') updateBoostUI(); if (typeof applyTheme === 'function') applyTheme(); if (typeof updateAutoClickerUI === 'function') updateAutoClickerUI();
     document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
     document.querySelectorAll('#setLangRu, #setLangEn').forEach(btn => { const isRu = btn.id === 'setLangRu'; btn.classList.toggle('active', (isRu && currentLang === 'ru') || (!isRu && currentLang === 'en')); });
 }
@@ -269,93 +269,6 @@ window.addEventListener('load', () => {
         } catch(e) {
             showToast('❌ Ошибка сети');
         }
-    });
-
-    // ===== НОВЫЙ AI PASS =====
-    let passPlayTimeSeconds = 0;
-    let passClaimedRewards = [];
-    let isPassActive = true;
-
-    function updatePassTime() {
-        if (isPassActive) {
-            passPlayTimeSeconds++;
-            if (document.getElementById('passModal')?.classList.contains('show')) {
-                renderPassCards();
-            }
-        }
-    }
-    setInterval(updatePassTime, 1000);
-
-    function renderPassCards() {
-        if (!isPassActive) {
-            document.getElementById('passContent').classList.add('hidden');
-            document.getElementById('noActivePassMessage').classList.remove('hidden');
-            return;
-        }
-        document.getElementById('passContent').classList.remove('hidden');
-        document.getElementById('noActivePassMessage').classList.add('hidden');
-
-        const container = document.getElementById('passCardsContainer');
-        let html = '';
-        
-        for (let m = 10; m <= 240; m += 5) {
-            const isClaimed = passClaimedRewards.includes(m);
-            const isUnlocked = passPlayTimeSeconds >= (m * 60);
-            
-            let rewardPoints = m * 200;
-            let rewardStars = m % 10 === 5 ? 20 : 0;
-            if (m === 10) rewardPoints = 2000;
-            if (m === 15) { rewardPoints = 3500; rewardStars = 20; }
-
-            let cardClass = 'pass-card';
-            let btnHtml = '';
-
-            if (isClaimed) {
-                cardClass += ' claimed';
-                btnHtml = `<div style="font-size:20px;color:#00ff00;margin-top:10px;">✅</div>`;
-            } else if (isUnlocked) {
-                cardClass += ' active';
-                btnHtml = `<button class="claim-pass-btn" onclick="claimPassReward(${m}, ${rewardPoints}, ${rewardStars})" style="margin-top:10px;padding:5px;background:#4caf50;border:none;border-radius:5px;color:#fff;font-weight:bold;cursor:pointer;">Забрать</button>`;
-            }
-
-            let starsText = rewardStars > 0 ? `<div style="font-size:14px;color:#ffd700;">⭐ ${rewardStars}</div>` : '';
-
-            html += `
-                <div class="${cardClass}">
-                    <div style="font-size:14px;color:#fff;font-weight:bold;margin-bottom:5px;">${m} минут</div>
-                    <div style="font-size:18px;color:#ffd700;font-weight:900;">🧠 ${formatNumber(rewardPoints)}</div>
-                    ${starsText}
-                    ${btnHtml}
-                </div>
-            `;
-        }
-        container.innerHTML = html;
-    }
-
-    window.claimPassReward = function(minute, pts, strs) {
-        if (passClaimedRewards.includes(minute)) return;
-        if (passPlayTimeSeconds < minute * 60) return;
-
-        passClaimedRewards.push(minute);
-        points += pts;
-        stars += strs;
-        totalStarsEarned += strs;
-        
-        updateUI();
-        saveGame();
-        playBuySound();
-        showToast(`🎁 Получено: +${formatNumber(pts)}🧠 ${strs > 0 ? '+'+strs+'⭐' : ''}`);
-        renderPassCards();
-    };
-
-    document.getElementById('passBtn')?.addEventListener('click', () => {
-        document.getElementById('passModal').classList.remove('hidden');
-        document.getElementById('passEndDate').innerText = "31.12.2026";
-        renderPassCards();
-    });
-    document.getElementById('closePassBtn')?.addEventListener('click', () => document.getElementById('passModal').classList.add('hidden'));
-    document.getElementById('passScrollRight')?.addEventListener('click', () => {
-        document.getElementById('passCardsContainer').scrollBy({ left: 250, behavior: 'smooth' });
     });
 
     // ОНЛАЙН
@@ -799,6 +712,24 @@ window.addEventListener('load', () => {
         }
     }
     document.getElementById('myProfileBtn')?.addEventListener('click', () => openPlayerProfile(playerId));
+    document.getElementById('copyProfileIdBtn')?.addEventListener('click', async () => {
+        const idToCopy = openedProfileId;
+        if (!idToCopy) return;
+        try {
+            if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(idToCopy);
+            else {
+                const helper = document.createElement('textarea');
+                helper.value = idToCopy; helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed'; helper.style.opacity = '0';
+                document.body.appendChild(helper); helper.select();
+                const copied = document.execCommand('copy'); helper.remove();
+                if (!copied) throw new Error('Clipboard unavailable');
+            }
+            showToast('📋 ID игрока скопирован');
+        } catch (error) {
+            showToast('Не удалось скопировать ID');
+        }
+    });
     document.getElementById('editProfileBtn')?.addEventListener('click', () => {
         if (openedProfileId !== playerId) return;
         document.getElementById('profileEditArea').style.display = 'block';
@@ -1590,7 +1521,7 @@ window.addEventListener('load', () => {
         return Math.floor(base);
     }
 
-    function updateUI() { updateCoreUI(); refreshNeuralShopBalances(); document.getElementById('points').innerText = formatNumber(points); document.getElementById('power').innerText = getClickPower(); document.getElementById('clickHint').innerHTML = godMode ? `+${formatNumber(getClickPower())} (БОГ)` : `+${formatNumber(getClickPower())}`; document.getElementById('stars').innerText = formatNumber(stars); updateStatsUI(); updatePlaytime(); document.getElementById('comboText')?.classList.remove('show'); updateBrainEvolution(); checkPassProgress(); checkAchievements(); }
+    function updateUI() { updateCoreUI(); refreshNeuralShopBalances(); document.getElementById('points').innerText = formatNumber(points); document.getElementById('power').innerText = getClickPower(); document.getElementById('clickHint').innerHTML = godMode ? `+${formatNumber(getClickPower())} (БОГ)` : `+${formatNumber(getClickPower())}`; document.getElementById('stars').innerText = formatNumber(stars); updateStatsUI(); updatePlaytime(); document.getElementById('comboText')?.classList.remove('show'); updateBrainEvolution(); checkAchievements(); }
     function showToast(msg) {
         const toast = document.createElement('div');
         toast.className = 'toast';
@@ -1651,7 +1582,7 @@ window.addEventListener('load', () => {
             helpers: helpers.map(h => ({ bought: h.bought, level: h.level })),
             currentSkin, purchasedSkins,
             upgrades: upgrades.map(u => ({ purchased: u.purchased })),
-            passPlayTimeSeconds, passClaimedRewards, boostEndTime, gameStartTime,
+            boostEndTime, gameStartTime,
             evolutionLevel, activeMutation, mutationOwned, dailyTasksState,
             currentSoundProfile, gameVersion: GAME_VERSION, lastSaveTime,
             saveFormat: 3, savedAt: Date.now()
@@ -1742,8 +1673,6 @@ window.addEventListener('load', () => {
                 if (d.currentSkin) currentSkin = d.currentSkin;
                 if (Array.isArray(d.purchasedSkins)) purchasedSkins = d.purchasedSkins;
                 if (Array.isArray(d.upgrades)) d.upgrades.forEach((data,i) => { if (upgrades[i]) upgrades[i].purchased = !!data.purchased; });
-                if (d.passPlayTimeSeconds !== undefined) passPlayTimeSeconds = d.passPlayTimeSeconds;
-                if (Array.isArray(d.passClaimedRewards)) passClaimedRewards = d.passClaimedRewards;
                 if (d.gameStartTime) gameStartTime = d.gameStartTime;
                 if (d.currentSoundProfile !== undefined) currentSoundProfile = d.currentSoundProfile;
                 if (Array.isArray(d.upgrades)) purchasedCount = upgrades.filter(u => u.purchased).length;

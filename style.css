@@ -54,27 +54,6 @@ body.bg-hacker #chatMessages::-webkit-scrollbar-thumb { background: #00ff41; }
 .brain.evo-stage-5::after { content: "👑"; position: absolute; top: -55px; left: 50%; transform: translateX(-50%); font-size: 50px; filter: drop-shadow(0 0 15px gold); animation: crownFloat 2s ease-in-out infinite; pointer-events: none; z-index: 10; }
 @keyframes crownFloat { 0%, 100% { transform: translateX(-50%) translateY(0) rotate(-10deg); } 50% { transform: translateX(-50%) translateY(-10px) rotate(10deg); } }
 
-.pass-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 10px; }
-.pass-container { background: #5a189a; border: 6px solid #000; border-radius: 30px; width: 100%; max-width: 600px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
-.pass-header { background: #3c096c; border-bottom: 6px solid #000; padding: 15px; text-align: center; position: relative; flex-shrink: 0; display: flex; justify-content: center; align-items: center; }
-.pass-header span { font-size: 26px; font-weight: 900; color: #fff; text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 0 10px black; }
-.pass-version { position: absolute; right: 15px; bottom: 5px; font-size: 14px; color: #fff; font-weight: bold; }
-.no-pass-msg { text-align: center; padding: 40px 20px; font-size: 22px; font-weight: 900; color: #fff; text-shadow: 0 0 10px #000; }
-.pass-content { display: flex; align-items: center; padding: 15px; gap: 10px; background: #5a189a; }
-.pass-scroll-wrapper { flex: 1; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
-.pass-scroll-wrapper::-webkit-scrollbar { display: none; }
-.pass-cards-scroll { display: flex; gap: 12px; padding-bottom: 5px; }
-.pass-card { min-width: 110px; height: 140px; background: #b3a964; border: 5px solid #000; border-radius: 15px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; text-align: center; }
-.pass-card-text { font-size: 14px; color: #fff; font-weight: bold; margin-bottom: 5px; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
-.pass-card.active { background: #c4b96b; box-shadow: 0 0 15px #ffff00; }
-.pass-card.claimed { background: #555; opacity: 0.7; }
-.pass-arrow-btn { background: #7bb3d1; border: 4px solid #000; border-radius: 10px; padding: 10px 15px; font-size: 24px; cursor: pointer; flex-shrink: 0; transition: 0.1s; }
-.pass-arrow-btn:active { transform: scale(0.9); }
-.pass-footer { background: #3c096c; border-top: 6px solid #000; padding: 10px 15px; text-align: center; font-size: 18px; font-weight: bold; color: #fff; text-shadow: 0 0 5px black; }
-.pass-close-btn { background: #000; color: #fff; border: none; padding: 15px; font-size: 18px; font-weight: 900; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; }
-.pass-close-btn:active { background: #333; }
-.claim-pass-btn { background: #4caf50; border: 3px solid #000; color: white; padding: 6px 12px; border-radius: 8px; font-weight: 900; cursor: pointer; font-size: 12px; box-shadow: 0 4px 0 #1b5e20; margin-top: auto; }
-.claim-pass-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1b5e20; }
 
 .tourney-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 10px; }
 .tourney-container { background: #105ab5; border: 6px solid #000; border-radius: 30px; width: 100%; max-width: 420px; height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
@@ -571,11 +550,6 @@ body.bg-hacker .exchange-item.disabled { color: #00aa22; opacity: 0.5; }
     .vote-progress-bar-bg { height: 60px; }
     .vote-progress-yes, .vote-progress-no { font-size: 32px; }
     .vote-btn-red, .vote-btn-blue { font-size: 36px; padding: 20px; }
-    .pass-container { max-width: 700px; }
-    .pass-header span { font-size: 36px; }
-    .pass-card { min-width: 140px; height: 170px; }
-    .pass-card-text { font-size: 18px; }
-    .claim-pass-btn { font-size: 16px; padding: 8px 16px; }
 }
 @media (min-width: 1400px) {
     .game-container { max-width: 800px; }
@@ -1229,4 +1203,26 @@ body.bg-global-failure .game-container {
 @media (prefers-reduced-motion: reduce) {
     #mainMenu .menu-brain-icon { animation: none; }
     #mainMenu .menu-btn { transition: none; }
+}
+
+
+/* Global smooth interaction motion */
+button, .menu-btn, .action-btn, .modal-btn, .shop-item, .neural-category,
+.friend-item, .tourney-player, .helper-card, .technology-card, .neuro-container-card {
+    transition: transform .18s ease, filter .18s ease, box-shadow .22s ease,
+                background-color .22s ease, border-color .22s ease, opacity .18s ease;
+}
+button:active, .menu-btn:active, .action-btn:active, .modal-btn:active {
+    transform: translateY(1px) scale(.985);
+}
+.modal-overlay, .pass-overlay, .tourney-overlay, .neural-shop-overlay {
+    transition: opacity .22s ease, visibility .22s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
 }

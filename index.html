@@ -40,7 +40,6 @@
     <div class="corner-news-btn" id="newsBtn">📢</div>
     <div class="corner-chat-btn hidden" id="chatBtn">💬</div>
     <div class="corner-tourney-btn hidden" id="tourneyBtn">⚔️</div>
-    <div class="corner-pass-btn" id="passBtn">🧠</div>
 
     <div class="music-toggle" id="musicToggle">🔇</div>
     <div class="boost-timer-panel" id="boostTimerPanel"></div>
@@ -167,29 +166,6 @@
         </div>
     </div>
 
-    <div id="passModal" class="pass-overlay hidden">
-        <div class="pass-container">
-            <div class="pass-header">
-                <span id="passModalTitle">Ai pass 9 (переработка!)</span>
-                <span class="pass-version">V2</span>
-            </div>
-            
-            <div id="noActivePassMessage" class="no-pass-msg hidden">✨ НЕТ АКТИВНОГО ПАССА ✨</div>
-
-            <div id="passContent" class="pass-content">
-                <div class="pass-scroll-wrapper">
-                    <div id="passCardsContainer" class="pass-cards-scroll"></div>
-                </div>
-                <button id="passScrollRight" class="pass-arrow-btn">➡️</button>
-            </div>
-
-            <div class="pass-footer">
-                <span>Дата окончания: <span id="passEndDate">--</span></span>
-            </div>
-            <button class="pass-close-btn" id="closePassBtn">ЗАКРЫТЬ</button>
-        </div>
-    </div>
-
     <div id="tournamentModal" class="tourney-overlay hidden">
         <div class="tourney-container">
             <div class="tourney-header">
@@ -294,6 +270,7 @@
                 <div id="profileAvatarView" style="font-size:64px;line-height:1.3;">🙂</div>
                 <div id="profileNameView" style="font-size:22px;font-weight:900;margin:6px 0;">Игрок</div>
                 <div id="profileIdView" style="font-size:11px;opacity:.65;overflow-wrap:anywhere;"></div>
+                <button id="copyProfileIdBtn" class="modal-btn" type="button" style="margin-top:7px;padding:7px 12px;font-size:12px;">📋 СКОПИРОВАТЬ ID</button>
                 <div id="profileBioView" style="margin:12px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,.07);">Пока нет описания</div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;">
                     <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,.07);">🧠<div id="profileScoreView" style="font-weight:bold;">0</div><small>Очки</small></div>
@@ -562,7 +539,7 @@
         <div class="modal-content">
             <div class="modal-title" id="newsTitle" data-i18n="news_title">📢 НОВОСТИ</div>
             <div class="modal-text" id="newsText" style="font-size: 14px; line-height: 1.5; text-align: left;">
-                🚀 <b>ОБНОВЛЕНИЕ 17.2!</b><br><br>🎨 Полностью обновлён главный экран Neural Game: неоновое оформление, анимированное ядро нейросети и адаптивные игровые карточки.<br>🧠 Эволюция мозга и развитие силы клика.<br>🎯 Ежедневные задания и награды.<br>🎁 Ежедневные подарки с серией входов.<br>🧬 Мутации мозга с бонусами.<br>🦠 Совместная битва с вирусом.<br>🌳 Древо технологий с постоянными улучшениями.<br>🧪 Лаборатория с временными экспериментальными усилениями.<br>📦 Нейро-контейнеры с наградами и редкими мутациями.<br>👑 В Abuse Tools добавлены глобальный сбой, цифровой дождь и объявления для всех игроков. 💙
+                🚀 <b>ОБНОВЛЕНИЕ 17.2!</b><br><br>🎨 Полностью обновлён главный экран Neural Game: неоновое оформление, анимированное ядро нейросети и адаптивные игровые карточки.<br>🧠 Эволюция мозга и развитие силы клика.<br>🎯 Ежедневные задания и награды.<br>🎁 Ежедневные подарки с серией входов.<br>🧬 Мутации мозга с бонусами.<br>🦠 Совместная битва с вирусом.<br>🌳 Древо технологий с постоянными улучшениями.<br>🧪 Лаборатория с временными экспериментальными усилениями.<br>📦 Нейро-контейнеры с наградами и редкими мутациями.<br>🎫 AI Pass временно отключён и удалён из интерфейса из-за ошибок; прогресс остальных систем сохранён.<br>📋 В профиле появилась кнопка копирования ID игрока.<br>✨ Добавлены плавные переходы интерфейса. <br>👑 В Abuse Tools добавлены глобальный сбой, цифровой дождь и объявления для всех игроков. 💙
             </div>
             <button class="modal-btn" id="closeNewsBtn" data-i18n="close">ЗАКРЫТЬ</button>
         </div>
