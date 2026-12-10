@@ -1230,6 +1230,10 @@ button:active, .menu-btn:active, .action-btn:active, .modal-btn:active {
 
 /* Corner buttons subtle transparency */
 .corner-news-btn, .corner-chat-btn, .corner-tourney-btn, .shop-orb-btn {
+    opacity: .70;
+    transition: opacity .2s ease;
+}/* Corner buttons subtle transparency */
+.corner-news-btn, .corner-chat-btn, .corner-tourney-btn, .shop-orb-btn {
     opacity: .92;
     transition: opacity .2s ease, transform .2s ease, filter .2s ease;
 }
