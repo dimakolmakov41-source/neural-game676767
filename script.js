@@ -164,8 +164,8 @@ window.addEventListener('load', () => {
         streamDescription.textContent = isLive
             ? 'Подключайся к трансляции Dima Studio на Twitch!'
             : 'Когда трансляция начнётся, здесь появится красный индикатор.';
-        streamTwitchLink.hidden = !twitchUrl;
-        if (twitchUrl) streamTwitchLink.href = twitchUrl;
+        // Встроенная страница расписания открывается прямо внутри окна игры.
+        // Ссылка остаётся запасным вариантом на случай, если Twitch запретит iframe.
     }
 
     async function loadStreamSettings() {
