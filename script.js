@@ -223,17 +223,36 @@ window.addEventListener('load', () => {
             if (!data) { console.log('game_settings: нет данных в таблице'); return; }
 
             const isClosed = (data.is_closed === true || data.is_closed === 'true');
-            if (isClosed) {
-                document.getElementById('closedOverlay')?.classList.add('show');
+            const serverVersion = String(data.latest_version || '').trim();
+            const versionMismatch = serverVersion !== GAME_VERSION;
+
+            // Блокируем запуск при любом несовпадении версии с Supabase.
+            // Это защищает как от устаревших, так и от случайно более новых сборок.
+            let versionOverlay = document.getElementById('versionMismatchOverlay');
+            if (isClosed || versionMismatch) {
+                if (!versionOverlay) {
+                    versionOverlay = document.createElement('div');
+                    versionOverlay.id = 'versionMismatchOverlay';
+                    versionOverlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,8,20,.98);color:#fff;text-align:center;font-family:Segoe UI,Arial,sans-serif;';
+                    versionOverlay.innerHTML = '<div style="max-width:440px"><div style="font-size:52px;margin-bottom:18px">🔒</div><h2 id="versionMismatchTitle" style="font-size:24px;margin-bottom:12px">Версия игры недоступна</h2><p id="versionMismatchText" style="font-size:15px;line-height:1.6;color:#d7def5"></p><p style="font-size:12px;opacity:.65;margin-top:18px">Dima Studio · Neural Game</p></div>';
+                    document.body.appendChild(versionOverlay);
+                }
+                const title = document.getElementById('versionMismatchTitle');
+                const message = document.getElementById('versionMismatchText');
+                if (isClosed) {
+                    title.textContent = 'Игра временно закрыта';
+                    message.textContent = 'Попробуй зайти позже.';
+                } else {
+                    title.textContent = 'Требуется другая версия игры';
+                    message.textContent = 'Твоя версия: ' + GAME_VERSION + '. Актуальная версия: ' + (serverVersion || 'не указана') + '. Обнови игру и зайди снова.';
+                }
                 document.getElementById('mainMenu')?.classList.add('hidden');
                 document.getElementById('gameInterface')?.classList.add('hidden');
                 return;
             } else {
+                versionOverlay?.remove();
                 document.getElementById('closedOverlay')?.classList.remove('show');
             }
-
-            // В тестовой сборке проверка latest_version отключена:
-            // тестеры могут запускать сборку независимо от версии основной игры.
 
             const tickerMessage = String(data.ticker_text || '').trim();
             // В текущей таблице game_settings колонка ticker_active отсутствует
