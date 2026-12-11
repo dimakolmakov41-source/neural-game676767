@@ -101,6 +101,42 @@ function applyButtonColor(color) { document.body.classList.remove('btn-blue', 'b
 window.addEventListener('load', () => {
     try { supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) { console.log('Ошибка Supabase:', e); }
 
+    // Глобальный сетевой шлюз. При выключенном онлайн-режиме разрешаем только чтение
+    // системных настроек, чтобы игра могла узнать текущую версию и состояние переключателя.
+    if (supabaseClient && !supabaseClient.__onlineGateInstalled) {
+        const originalFrom = supabaseClient.from.bind(supabaseClient);
+        const originalRpc = supabaseClient.rpc.bind(supabaseClient);
+        const originalChannel = supabaseClient.channel.bind(supabaseClient);
+        const allowedOfflineTables = new Set(['game_settings', 'admin_settings']);
+        const offlineQuery = () => {
+            const result = { data: null, error: { message: 'Онлайн-функции временно отключены.' }, count: null };
+            const query = {};
+            ['select','insert','upsert','update','delete','eq','neq','gt','gte','lt','lte','like','ilike','is','in','or','order','limit','range','match','filter','single','maybeSingle','throwOnError'].forEach(method => {
+                query[method] = () => query;
+            });
+            query.then = (resolve, reject) => Promise.resolve(result).then(resolve, reject);
+            query.catch = reject => Promise.resolve(result).catch(reject);
+            query.finally = callback => Promise.resolve(result).finally(callback);
+            return query;
+        };
+        supabaseClient.from = table => (
+            window.ONLINE_FEATURES_DISABLED && !allowedOfflineTables.has(table)
+                ? offlineQuery()
+                : originalFrom(table)
+        );
+        supabaseClient.rpc = (...args) => (
+            window.ONLINE_FEATURES_DISABLED
+                ? Promise.resolve({ data: null, error: { message: 'Онлайн-функции временно отключены.' } })
+                : originalRpc(...args)
+        );
+        supabaseClient.channel = (...args) => (
+            window.ONLINE_FEATURES_DISABLED
+                ? { on() { return this; }, subscribe() { return this; }, unsubscribe() { return Promise.resolve('ok'); } }
+                : originalChannel(...args)
+        );
+        supabaseClient.__onlineGateInstalled = true;
+    }
+
     // ===== TWITCH LIVE STATUS =====
     const streamBtn = document.getElementById('streamBtn');
     const streamModal = document.getElementById('streamModal');
@@ -231,23 +267,8 @@ window.addEventListener('load', () => {
                 console.warn('[ADMIN SETTINGS] Ошибка загрузки:', adminError.message);
                 return;
             }
-            const onlineDisabled = adminData?.online_features_disabled === true;
-            let onlineOverlay = document.getElementById('onlineFeaturesDisabledOverlay');
-            if (onlineDisabled) {
-                if (!onlineOverlay) {
-                    onlineOverlay = document.createElement('div');
-                    onlineOverlay.id = 'onlineFeaturesDisabledOverlay';
-                    onlineOverlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,8,20,.96);color:#fff;text-align:center;font-family:Segoe UI,Arial,sans-serif;';
-                    onlineOverlay.innerHTML = '<div style="max-width:440px"><div style="font-size:48px">🌐</div><h2>Сетевые функции отключены</h2><p>Администратор временно отключил онлайн-возможности игры. Попробуй позже.</p></div>';
-                    document.body.appendChild(onlineOverlay);
-                }
-                onlineOverlay.style.display = 'flex';
-                document.getElementById('mainMenu')?.classList.add('hidden');
-                document.getElementById('gameInterface')?.classList.add('hidden');
-                return;
-            } else {
-                onlineOverlay?.remove();
-            }
+            // Онлайн-переключатель отключает только сетевые запросы; локальная игра остаётся доступной.
+            window.ONLINE_FEATURES_DISABLED = adminData?.online_features_disabled === true;
 
             const isClosed = (data.is_closed === true || data.is_closed === 'true');
             const serverVersion = String(data.latest_version || '').trim();
