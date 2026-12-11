@@ -233,7 +233,7 @@ window.addEventListener('load', () => {
                     updateOverlay = document.createElement('div');
                     updateOverlay.id = 'updateOverlay';
                     updateOverlay.className = 'modal-overlay';
-                    updateOverlay.innerHTML = '<div class="modal-content"><div class="modal-title" id="updateOverlayTitle">ТРЕБУЕТСЯ ОБНОВЛЕНИЕ</div><p id="updateOverlayMessage"></p></div>';
+                    updateOverlay.innerHTML = '<div class="modal-content"><div class="modal-title" id="updateOverlayTitle">ТРЕБУЕТСЯ ОБНОВЛЕНИЕ</div><p id="updateOverlayMessage"></p><a class="modal-btn" id="updateTelegramBtn" href="https://t.me/+U5ZGVdBqTxZjNDEy" target="_blank" rel="noopener noreferrer">📢 НАШ TELEGRAM</a></div>';
                     document.body.appendChild(updateOverlay);
                 }
                 const title = document.getElementById('updateOverlayTitle');
