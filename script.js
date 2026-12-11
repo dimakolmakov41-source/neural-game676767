@@ -135,7 +135,7 @@ window.addEventListener('load', () => {
     async function loadStreamSettings() {
         if (!supabaseClient) return;
         const { data, error } = await supabaseClient
-            .from('game_settings')
+            .from('admin_settings')
             .select('stream_live, twitch_url')
             .eq('id', 1)
             .maybeSingle();
@@ -165,11 +165,11 @@ window.addEventListener('load', () => {
     if (supabaseClient) {
         loadStreamSettings();
         supabaseClient
-            .channel('game-settings-stream-status')
+            .channel('admin-settings-stream-status')
             .on('postgres_changes', {
                 event: 'UPDATE',
                 schema: 'public',
-                table: 'game_settings',
+                table: 'admin_settings',
                 filter: 'id=eq.1'
             }, payload => renderStreamSettings(payload.new || {}))
             .subscribe((status, error) => {
@@ -222,6 +222,33 @@ window.addEventListener('load', () => {
             if (error) { console.log('game_settings ошибка:', error.message); return; }
             if (!data) { console.log('game_settings: нет данных в таблице'); return; }
 
+            const { data: adminData, error: adminError } = await supabaseClient
+                .from('admin_settings')
+                .select('*')
+                .eq('id', 1)
+                .maybeSingle();
+            if (adminError) {
+                console.warn('[ADMIN SETTINGS] Ошибка загрузки:', adminError.message);
+                return;
+            }
+            const onlineDisabled = adminData?.online_features_disabled === true;
+            let onlineOverlay = document.getElementById('onlineFeaturesDisabledOverlay');
+            if (onlineDisabled) {
+                if (!onlineOverlay) {
+                    onlineOverlay = document.createElement('div');
+                    onlineOverlay.id = 'onlineFeaturesDisabledOverlay';
+                    onlineOverlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,8,20,.96);color:#fff;text-align:center;font-family:Segoe UI,Arial,sans-serif;';
+                    onlineOverlay.innerHTML = '<div style="max-width:440px"><div style="font-size:48px">🌐</div><h2>Сетевые функции отключены</h2><p>Администратор временно отключил онлайн-возможности игры. Попробуй позже.</p></div>';
+                    document.body.appendChild(onlineOverlay);
+                }
+                onlineOverlay.style.display = 'flex';
+                document.getElementById('mainMenu')?.classList.add('hidden');
+                document.getElementById('gameInterface')?.classList.add('hidden');
+                return;
+            } else {
+                onlineOverlay?.remove();
+            }
+
             const isClosed = (data.is_closed === true || data.is_closed === 'true');
             const serverVersion = String(data.latest_version || '').trim();
             const versionMismatch = serverVersion !== GAME_VERSION;
@@ -253,12 +280,12 @@ window.addEventListener('load', () => {
                 updateOverlay?.classList.remove('show');
             }
 
-            const tickerMessage = String(data.ticker_text || '').trim();
+            const tickerMessage = String(adminData.ticker_text || '').trim();
             // В текущей таблице game_settings колонка ticker_active отсутствует
             // (или содержит NULL). В таком случае непустой ticker_text означает,
             // что строку нужно показывать. Если переключатель существует и задан,
             // его значение имеет приоритет.
-            const tickerFlag = data.ticker_active;
+            const tickerFlag = adminData.ticker_active;
             const tickerActive = tickerFlag === null || tickerFlag === undefined
                 ? tickerMessage.length > 0
                 : (tickerFlag === true || tickerFlag === 'true' || tickerFlag === 1 || tickerFlag === '1');
@@ -280,13 +307,13 @@ window.addEventListener('load', () => {
                 }
             }
 
-            const boostActive = (data.boost_active === true || data.boost_active === 'true');
+            const boostActive = (adminData.boost_active === true || adminData.boost_active === 'true');
             if (boostActive) {
                 globalBoost = {
                     active: true,
-                    type: data.boost_type || 'points',
-                    multiplier: Number(data.boost_multiplier) || 2,
-                    text: data.boost_text || '🔥 ГЛОБАЛЬНЫЙ БУСТ!'
+                    type: adminData.boost_type || 'points',
+                    multiplier: Number(adminData.boost_multiplier) || 2,
+                    text: adminData.boost_text || '🔥 ГЛОБАЛЬНЫЙ БУСТ!'
                 };
                 const banner = document.getElementById('globalBoostBanner');
                 const boostText = document.getElementById('globalBoostText');
