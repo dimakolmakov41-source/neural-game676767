@@ -226,32 +226,31 @@ window.addEventListener('load', () => {
             const serverVersion = String(data.latest_version || '').trim();
             const versionMismatch = serverVersion !== GAME_VERSION;
 
-            // Блокируем запуск при любом несовпадении версии с Supabase.
-            // Это защищает как от устаревших, так и от случайно более новых сборок.
-            let versionOverlay = document.getElementById('versionMismatchOverlay');
+            // Используем прежний дизайн окна обновления (#updateOverlay), без нового кастомного оформления.
+            let updateOverlay = document.getElementById('updateOverlay');
             if (isClosed || versionMismatch) {
-                if (!versionOverlay) {
-                    versionOverlay = document.createElement('div');
-                    versionOverlay.id = 'versionMismatchOverlay';
-                    versionOverlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,8,20,.98);color:#fff;text-align:center;font-family:Segoe UI,Arial,sans-serif;';
-                    versionOverlay.innerHTML = '<div style="max-width:440px"><div style="font-size:52px;margin-bottom:18px">🔒</div><h2 id="versionMismatchTitle" style="font-size:24px;margin-bottom:12px">Версия игры недоступна</h2><p id="versionMismatchText" style="font-size:15px;line-height:1.6;color:#d7def5"></p><p style="font-size:12px;opacity:.65;margin-top:18px">Dima Studio · Neural Game</p></div>';
-                    document.body.appendChild(versionOverlay);
+                if (!updateOverlay) {
+                    updateOverlay = document.createElement('div');
+                    updateOverlay.id = 'updateOverlay';
+                    updateOverlay.className = 'modal-overlay';
+                    updateOverlay.innerHTML = '<div class="modal-content"><div class="modal-title" id="updateOverlayTitle">ТРЕБУЕТСЯ ОБНОВЛЕНИЕ</div><p id="updateOverlayMessage"></p></div>';
+                    document.body.appendChild(updateOverlay);
                 }
-                const title = document.getElementById('versionMismatchTitle');
-                const message = document.getElementById('versionMismatchText');
+                const title = document.getElementById('updateOverlayTitle');
+                const message = document.getElementById('updateOverlayMessage');
                 if (isClosed) {
-                    title.textContent = 'Игра временно закрыта';
+                    title.textContent = 'ИГРА ВРЕМЕННО ЗАКРЫТА';
                     message.textContent = 'Попробуй зайти позже.';
                 } else {
-                    title.textContent = 'Требуется другая версия игры';
-                    message.textContent = 'Твоя версия: ' + GAME_VERSION + '. Актуальная версия: ' + (serverVersion || 'не указана') + '. Обнови игру и зайди снова.';
+                    title.textContent = 'ТРЕБУЕТСЯ ОБНОВЛЕНИЕ';
+                    message.textContent = 'Текущая версия: ' + GAME_VERSION + '. Актуальная версия: ' + (serverVersion || 'не указана') + '. Обнови игру и зайди снова.';
                 }
+                updateOverlay.classList.add('show');
                 document.getElementById('mainMenu')?.classList.add('hidden');
                 document.getElementById('gameInterface')?.classList.add('hidden');
                 return;
             } else {
-                versionOverlay?.remove();
-                document.getElementById('closedOverlay')?.classList.remove('show');
+                updateOverlay?.classList.remove('show');
             }
 
             const tickerMessage = String(data.ticker_text || '').trim();
