@@ -268,7 +268,11 @@ window.addEventListener('load', () => {
                 return;
             }
             // Онлайн-переключатель отключает только сетевые запросы; локальная игра остаётся доступной.
+            const wasOnlineDisabled = window.ONLINE_FEATURES_DISABLED === true;
             window.ONLINE_FEATURES_DISABLED = adminData?.online_features_disabled === true;
+            if (!wasOnlineDisabled && window.ONLINE_FEATURES_DISABLED && supabaseClient?.removeAllChannels) {
+                supabaseClient.removeAllChannels().catch(error => console.warn('[ONLINE GATE] Не удалось закрыть realtime-каналы:', error));
+            }
 
             const isClosed = (data.is_closed === true || data.is_closed === 'true');
             const serverVersion = String(data.latest_version || '').trim();
