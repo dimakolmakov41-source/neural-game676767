@@ -100,6 +100,84 @@ function applyButtonColor(color) { document.body.classList.remove('btn-blue', 'b
 // ===== ОСНОВНАЯ ЛОГИКА =====
 window.addEventListener('load', () => {
     try { supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) { console.log('Ошибка Supabase:', e); }
+
+    // ===== TWITCH LIVE STATUS =====
+    const streamBtn = document.getElementById('streamBtn');
+    const streamModal = document.getElementById('streamModal');
+    const streamLiveDot = document.getElementById('streamLiveDot');
+    const streamModalLiveDot = document.getElementById('streamModalLiveDot');
+    const streamStatusText = document.getElementById('streamStatusText');
+    const streamDescription = document.getElementById('streamDescription');
+    const streamTwitchLink = document.getElementById('streamTwitchLink');
+
+    function renderStreamSettings(settings = {}) {
+        const isLive = settings.stream_live === true;
+        const rawUrl = String(settings.twitch_url || '').trim();
+        let twitchUrl = '';
+        try {
+            const parsedUrl = new URL(rawUrl);
+            if (parsedUrl.protocol === 'https:' && (parsedUrl.hostname === 'twitch.tv' || parsedUrl.hostname.endsWith('.twitch.tv'))) {
+                twitchUrl = parsedUrl.href;
+            }
+        } catch (_) {}
+
+        streamLiveDot.hidden = !isLive;
+        streamModalLiveDot.hidden = !isLive;
+        streamBtn?.classList.toggle('is-live', isLive);
+        streamStatusText.textContent = isLive ? '🔴 Сейчас идёт эфир!' : 'Сейчас эфир не идёт';
+        streamDescription.textContent = isLive
+            ? 'Подключайся к трансляции Dima Studio на Twitch!'
+            : 'Когда трансляция начнётся, здесь появится красный индикатор.';
+        streamTwitchLink.hidden = !twitchUrl;
+        if (twitchUrl) streamTwitchLink.href = twitchUrl;
+    }
+
+    async function loadStreamSettings() {
+        if (!supabaseClient) return;
+        const { data, error } = await supabaseClient
+            .from('game_settings')
+            .select('stream_live, twitch_url')
+            .eq('id', 1)
+            .maybeSingle();
+        if (error) {
+            console.warn('[STREAM] Не удалось загрузить статус эфира:', error.message);
+            streamStatusText.textContent = 'Не удалось загрузить статус эфира';
+            streamDescription.textContent = 'Попробуй открыть окно ещё раз позже.';
+            return;
+        }
+        renderStreamSettings(data || {});
+    }
+
+    streamBtn?.addEventListener('click', () => {
+        streamModal?.classList.add('show');
+        streamModal?.setAttribute('aria-hidden', 'false');
+        loadStreamSettings();
+    });
+    function closeStreamModal() {
+        streamModal?.classList.remove('show');
+        streamModal?.setAttribute('aria-hidden', 'true');
+    }
+    document.getElementById('closeStreamBtn')?.addEventListener('click', closeStreamModal);
+    streamModal?.addEventListener('click', event => {
+        if (event.target === streamModal) closeStreamModal();
+    });
+
+    if (supabaseClient) {
+        loadStreamSettings();
+        supabaseClient
+            .channel('game-settings-stream-status')
+            .on('postgres_changes', {
+                event: 'UPDATE',
+                schema: 'public',
+                table: 'game_settings',
+                filter: 'id=eq.1'
+            }, payload => renderStreamSettings(payload.new || {}))
+            .subscribe((status, error) => {
+                if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    console.warn('[STREAM] Realtime недоступен:', error?.message || status);
+                }
+            });
+    }
     // ===== ERROR MONITOR: обычная версия =====
     const errorCooldown = new Map();
     async function sendGameError(level, message, source = '', line = 0, column = 0, stack = '') {
