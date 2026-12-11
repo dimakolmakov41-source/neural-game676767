@@ -1241,3 +1241,59 @@ button:active, .menu-btn:active, .action-btn:active, .modal-btn:active {
     opacity: 1;
 }
 
+
+
+/* Twitch live button and status */
+.stream-menu-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    border: 1px solid rgba(255, 95, 95, .7);
+    background: linear-gradient(135deg, rgba(91, 24, 49, .96), rgba(54, 25, 82, .96));
+    color: #fff;
+}
+.stream-menu-btn.is-live {
+    border-color: #ff4545;
+    box-shadow: 0 0 16px rgba(255, 35, 55, .35);
+}
+.stream-live-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    border-radius: 50%;
+    background: #ff263b;
+    box-shadow: 0 0 9px rgba(255, 38, 59, .9);
+    animation: streamLivePulse 1.2s ease-in-out infinite;
+}
+.stream-live-dot[hidden] { display: none; }
+.stream-status-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px 0 12px;
+    color: #fff;
+    font-size: 17px;
+}
+.stream-description {
+    margin: 0 0 14px;
+    color: rgba(235, 239, 255, .85);
+    font-size: 13px;
+    line-height: 1.5;
+}
+.stream-twitch-link {
+    display: inline-block;
+    text-decoration: none;
+    margin: 5px;
+}
+@keyframes streamLivePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .55; transform: scale(.82); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stream-live-dot { animation: none; }
+}
