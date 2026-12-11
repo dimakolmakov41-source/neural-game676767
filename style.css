@@ -1351,3 +1351,49 @@ button:active, .menu-btn:active, .action-btn:active, .modal-btn:active {
     #updateOverlay .modal-title { font-size: 18px; }
     #updateOverlay #updateTelegramBtn { font-size: 14px; padding: 10px 12px; }
 }
+
+
+/* Twitch schedule embedded inside the in-game stream modal */
+#streamModal .stream-modal-content {
+    width: min(92vw, 560px);
+    max-width: 560px;
+    max-height: 88vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+.stream-embed-wrap {
+    width: 100%;
+    height: min(58vh, 620px);
+    min-height: 340px;
+    overflow: hidden;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.16);
+}
+.stream-embed-wrap iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+    border: 0;
+    background: #fff;
+}
+.stream-open-fallback {
+    color: rgba(235,239,255,.82);
+    font-size: 12px;
+    text-decoration: underline;
+    margin: 2px 0 4px;
+}
+@media (max-width: 480px) {
+    #streamModal .stream-modal-content {
+        width: 94vw;
+        max-height: 88vh;
+        padding: 16px 12px;
+        border-radius: 30px;
+    }
+    .stream-embed-wrap { height: 56vh; min-height: 300px; border-radius: 22px; }
+    .stream-embed-wrap iframe { min-height: 300px; }
+}
