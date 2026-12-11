@@ -558,11 +558,14 @@
                 <strong id="streamStatusText" aria-live="polite">Проверяем статус эфира...</strong>
             </div>
             <p class="stream-description" id="streamDescription">Статус обновляется автоматически.</p>
-            <a class="modal-btn stream-twitch-link" id="streamTwitchLink" href="#" target="_blank" rel="noopener noreferrer" hidden>🔴 ОТКРЫТЬ TWITCH</a>
+            <div class="stream-embed-wrap">
+                <iframe id="streamTwitchFrame" title="Страница Twitch — расписание трансляций" src="https://m.twitch.tv/solar_smash69/schedule" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <a class="stream-open-fallback" id="streamTwitchLink" href="https://m.twitch.tv/solar_smash69/schedule" target="_blank" rel="noopener noreferrer">Если страница не загрузилась — открыть отдельно</a>
             <button class="modal-btn" id="closeStreamBtn" type="button">ЗАКРЫТЬ</button>
         </div>
     </div>
 
-    <script type="module" src="script.js?v=17.2"></script>
+    <script type="module" src="script.js?v=17.3"></script>
 </body>
 </html>
