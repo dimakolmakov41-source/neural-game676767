@@ -1825,7 +1825,12 @@ window.addEventListener('load', () => {
                 if (d.currentSoundProfile !== undefined) currentSoundProfile = d.currentSoundProfile;
                 if (Array.isArray(d.upgrades)) purchasedCount = upgrades.filter(u => u.purchased).length;
                 console.log('[SAVE] Прогресс восстановлен. Очки:', points, 'Нейросетей куплено:', purchasedCount);
-                if (!String(d.gameVersion || '').startsWith('17.0')) saveGame();
+                if (!String(d.gameVersion || '').startsWith('17.0')) {
+                    // Миграция сохранения не должна сбрасывать время отсутствия до расчёта офлайн-дохода.
+                    const offlineSavedAt = lastSaveTime;
+                    saveGame();
+                    lastSaveTime = offlineSavedAt;
+                }
             } catch (loadError) {
                 console.error('Ошибка восстановления прогресса:', loadError);
                 showToast('⚠️ Не удалось полностью восстановить сохранение.');
