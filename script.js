@@ -618,9 +618,35 @@ window.addEventListener('load', () => {
 
     // ЛИДЕРБОРД
     async function syncLeaderboard() {
-        if (!supabaseClient) return;
-        const name = escapeHTML(localStorage.getItem('gamePlayerName') || 'Аноним');
-        try { await supabaseClient.from('leaderboard').upsert({ player_id: playerId, player_name: name, score: Math.floor(points), updated_at: new Date().toISOString() }, { onConflict: 'player_id' }); return true; } catch(e) { return false; }
+        if (!supabaseClient) {
+            console.error('[LEADERBOARD] Supabase client is unavailable');
+            return false;
+        }
+        const name = localStorage.getItem('gamePlayerName') || 'Аноним';
+        const score = Math.max(0, Math.floor(Number(points) || 0));
+        try {
+            const { data, error } = await supabaseClient
+                .from('leaderboard')
+                .upsert({
+                    player_id: String(playerId),
+                    player_name: name,
+                    score,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'player_id' })
+                .select('player_id, player_name, score')
+                .single();
+            if (error) {
+                console.error('[LEADERBOARD] Upsert failed:', error);
+                showToast('❌ Лидерборд: ' + (error.message || 'ошибка записи'));
+                return false;
+            }
+            console.log('[LEADERBOARD] Score saved:', data);
+            return true;
+        } catch (e) {
+            console.error('[LEADERBOARD] Unexpected sync error:', e);
+            showToast('❌ Лидерборд: ' + (e.message || 'ошибка соединения'));
+            return false;
+        }
     }
     async function showLeaderboard() {
         const modal = document.getElementById('leaderboardModal'), list = document.getElementById('leaderboardList');
