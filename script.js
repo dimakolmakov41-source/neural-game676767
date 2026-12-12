@@ -362,7 +362,7 @@ window.addEventListener('load', () => {
     // Loading screen stays visible until startup preloads finish (with a safe timeout).
     document.getElementById('menuVersion').innerText = `v${GAME_VERSION}`;
 
-    let points = 10, stars = 0, totalClicks = 0, purchasedCount = 1, totalStarsEarned = 0, sessionClicks = 0, godMode = false, comboCounter = 0, gameStartTime = Date.now(), playtimeInterval = null, sleepMsgTimer = null, sleepMsgShowing = false, prestigeLevel = 0, lastSaveTime = Date.now();
+    let points = 10, stars = 0, dataCrystals = 0, totalClicks = 0, purchasedCount = 1, totalStarsEarned = 0, sessionClicks = 0, godMode = false, comboCounter = 0, gameStartTime = Date.now(), playtimeInterval = null, sleepMsgTimer = null, sleepMsgShowing = false, prestigeLevel = 0, lastSaveTime = Date.now();
     let neuralCoreLevel = 0, neuralCoreClickRank = 0, neuralCoreHelperRank = 0, neuralCoreCritRank = 0;
     const PRESTIGE_BONUS_PER_LEVEL = 0.1, OFFLINE_MAX_HOURS = 8, OFFLINE_RATE = 0.3, BOOST_MULTIPLIER = 5, BOOST_PRICE = 100, BOOST_DURATION = 5 * 60 * 1000, BIRTHDAY_BOOST_MULT = 10, BIRTHDAY_BOOST_DURATION = 360610 * 1000, MARCH8_BOOST_MULT = 15, MARCH8_BOOST_DURATION = 70 * 3600 * 1000, X10_BOOST_MULT = 10, X10_BOOST_DURATION = 5 * 3600 * 1000, AUTOCLICKER_PRICE = 2500;
     let boostEndTime = 0, boostInterval = null, birthdayBoostEndTime = 0, march8BoostEndTime = 0, x10BoostEndTime = 0, autoclickerLevel = 1, autoclickerBought = false, autoclickerInterval = null;
@@ -1710,7 +1710,7 @@ window.addEventListener('load', () => {
         return Math.floor(base);
     }
 
-    function updateUI() { updateCoreUI(); refreshNeuralShopBalances(); document.getElementById('points').innerText = formatNumber(points); document.getElementById('power').innerText = getClickPower(); document.getElementById('clickHint').innerHTML = godMode ? `+${formatNumber(getClickPower())} (БОГ)` : `+${formatNumber(getClickPower())}`; document.getElementById('stars').innerText = formatNumber(stars); updateStatsUI(); updatePlaytime(); document.getElementById('comboText')?.classList.remove('show'); updateBrainEvolution(); checkAchievements(); }
+    function updateUI() { updateCoreUI(); refreshNeuralShopBalances(); document.getElementById('points').innerText = formatNumber(points); document.getElementById('power').innerText = getClickPower(); document.getElementById('clickHint').innerHTML = godMode ? `+${formatNumber(getClickPower())} (БОГ)` : `+${formatNumber(getClickPower())}`; document.getElementById('stars').innerText = formatNumber(stars); const dcEl = document.getElementById('dataCrystals'); if (dcEl) dcEl.innerText = formatNumber(dataCrystals); updateStatsUI(); updatePlaytime(); document.getElementById('comboText')?.classList.remove('show'); updateBrainEvolution(); checkAchievements(); }
     function showToast(msg) {
         const toast = document.createElement('div');
         toast.className = 'toast';
@@ -1765,7 +1765,7 @@ window.addEventListener('load', () => {
         lastSaveTime = Date.now();
         try {
         const saveData = {
-            points, stars, totalClicks, purchasedCount, totalStarsEarned, godMode,
+            points, stars, dataCrystals, totalClicks, purchasedCount, totalStarsEarned, godMode,
             comboCounter, prestigeLevel, neuralCoreLevel, neuralCoreClickRank, neuralCoreHelperRank, neuralCoreCritRank, birthdayBoostEndTime, march8BoostEndTime,
             x10BoostEndTime, autoclickerBought, autoclickerLevel, unlockedAchievements,
             helpers: helpers.map(h => ({ bought: h.bought, level: h.level })),
@@ -1841,6 +1841,7 @@ window.addEventListener('load', () => {
                 console.log('[SAVE] Восстановление прогресса началось.');
                 points = d.points !== undefined ? Number(d.points) : 10;
                 stars = d.stars !== undefined ? Number(d.stars) : (d.diamonds !== undefined ? Math.floor(d.diamonds / 10) : 0);
+                dataCrystals = Math.max(0, Math.floor(Number(d.dataCrystals) || 0));
                 totalClicks = d.totalClicks ?? 0;
                 purchasedCount = d.purchasedCount ?? 1;
                 totalStarsEarned = d.totalStarsEarned || d.totalDiamondsEarned || 0;
@@ -1911,7 +1912,7 @@ window.addEventListener('load', () => {
         else if (criticalRoll < 0.045 + coreCritBonus) { finalGain *= 3; spawnFloatText(x, y - 45, '⚡ КРИТ x3!'); showToast('⚡ Критический клик x3!'); playBuySound(); }
         else if (criticalRoll < 0.065 + coreCritBonus) { finalGain *= 2; spawnFloatText(x, y - 40, '✨ КРИТ x2!'); }
         if (criticalRoll < 0.065 + coreCritBonus) { const brain = document.getElementById('clickableObject'); if (brain) { brain.classList.remove('critical-hit'); void brain.offsetWidth; brain.classList.add('critical-hit'); setTimeout(() => brain.classList.remove('critical-hit'), 450); } }
-        points += finalGain; totalClicks++; sessionClicks++; updateFeatureTaskProgress('clicks'); playClickSound();
+        points += finalGain; dataCrystals += 1; totalClicks++; sessionClicks++; updateFeatureTaskProgress('clicks'); playClickSound();
         spawnParticles(x, y);
         
         if (Math.random() < starsData.chance) { 
