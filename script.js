@@ -1384,7 +1384,7 @@ window.addEventListener('load', () => {
                     showToast(`✅ Нейросеть уже куплена: ${upgrade.name}`);
                     return;
                 }
-                buyUpgrade(index);
+                buyUpgrade(index, button);
             }, true);
         }
         ['firstPageBtn', 'firstPageBtn2'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { currentPage = 0; renderShopNeurons(); }));
@@ -1423,7 +1423,7 @@ window.addEventListener('load', () => {
     function buySkin(id) { const skin = SKINS.find(s => s.id === id); if (!skin) return; if (stars < skin.price) { showToast(`❌ ${t('need_stars')} ${skin.price}⭐`); return; } stars -= skin.price; purchasedSkins.push(id); localStorage.setItem('purchasedSkins', JSON.stringify(purchasedSkins)); currentSkin = id; localStorage.setItem('currentSkin', id); updateUI(); applySkin(); saveGame(); renderShopSkins(); showToast(`✅ ${t('skin_' + skin.id)} ${t('skin_bought')}`); playBuySound(); }
     function applySkin() { const brain = document.getElementById('clickableObject'); if (!brain) return; brain.classList.remove('skin-normal', 'skin-halloween', 'skin-amethyst'); brain.classList.add('skin-' + currentSkin); const emoji = document.getElementById('brainEmoji'); if (emoji) { if (currentSkin === 'normal') { emoji.innerText = '🧠'; emoji.style.display = 'block'; } else if (currentSkin === 'halloween') { emoji.innerText = '🎃'; emoji.style.display = 'block'; } else if (currentSkin === 'amethyst') { emoji.style.display = 'none'; } } updateBrainEvolution(); }
     function getSkinMultiplier() { return SKINS.find(s => s.id === currentSkin)?.mult || 1; }
-    function buyUpgrade(index) {
+    function buyUpgrade(index, clickedButton = null) {
         const u = upgrades[index];
         if (!u) return;
         if (u.purchased) { showToast(`✅ Уже куплено: ${u.name}`); return; }
@@ -1445,15 +1445,17 @@ window.addEventListener('load', () => {
             return;
         }
         updateUI();
-        renderShopNeurons();
-        // Гарантированно обновляем состояние именно купленной кнопки в открытом магазине.
-        const purchasedButton = document.querySelector(`#shopNeurons button.shop-item[data-index="${index}"]`);
-        if (purchasedButton) {
-            purchasedButton.classList.add('shop-item-purchased');
-            purchasedButton.setAttribute('aria-pressed', 'true');
-            const labels = purchasedButton.querySelectorAll('span');
+        // Обновляем именно ту кнопку, по которой нажал игрок.
+        // В DOM могут быть скрытые/дублирующиеся контейнеры магазина, поэтому
+        // поиск через document.getElementById/querySelector может обновить не ту копию.
+        if (clickedButton?.isConnected) {
+            clickedButton.classList.add('shop-item-purchased');
+            clickedButton.setAttribute('aria-pressed', 'true');
+            const labels = clickedButton.querySelectorAll('span');
             if (labels.length > 1) labels[1].textContent = '✅ КУПЛЕНО';
+            clickedButton.disabled = true;
         }
+        renderShopNeurons();
         updateBrainEvolution();
         showToast(`✅ Нейросеть куплена: ${u.name}`);
         playBuySound();
