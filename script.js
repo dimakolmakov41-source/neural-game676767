@@ -2021,7 +2021,7 @@ window.addEventListener('load', () => {
             for(let i=start;i<end;i++){const u=upgrades[i];let price=u.price;if(saleData.active)price=Math.floor(price*(1-saleData.discount_percent/100));networkHtml+='<article class="neural-product '+(u.purchased?'green':'blue')+'"><h3>'+escapeHTML(u.name)+'</h3><div class="product-icon">🧠</div><p>Сила +'+formatNumber(u.power)+' к клику</p><button type="button" data-network-buy="'+i+'" '+(u.purchased?'disabled':'')+'>'+(u.purchased?'✅ КУПЛЕНО':'💰 '+formatNumber(price))+'</button></article>';}
             grid.innerHTML=networkHtml;
             grid.querySelectorAll('[data-network-page]').forEach(btn=>btn.addEventListener('click',()=>{currentPage=Math.max(0,Math.min(totalPages-1,currentPage+(btn.dataset.networkPage==='next'?1:-1)));renderNeuralShop();}));
-            grid.querySelectorAll('[data-network-buy]').forEach(btn=>btn.addEventListener('click',()=>buyUpgrade(Number(btn.dataset.networkBuy))));
+            grid.querySelectorAll('[data-network-buy]').forEach(btn=>btn.addEventListener('click',()=>{const index=Number(btn.dataset.networkBuy);buyUpgrade(index);if(upgrades[index]?.purchased===true)renderNeuralShop();}));
             return;
         }
         if (neuralShopCategory === 'premium') { grid.innerHTML='<div class="neural-coming-soon"><div>👑</div><h2>СКОРО</h2><p>Новые премиальные товары появятся здесь!</p></div>'; return; }
