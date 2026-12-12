@@ -1446,6 +1446,14 @@ window.addEventListener('load', () => {
         }
         updateUI();
         renderShopNeurons();
+        // Гарантированно обновляем состояние именно купленной кнопки в открытом магазине.
+        const purchasedButton = document.querySelector(`#shopNeurons button.shop-item[data-index="${index}"]`);
+        if (purchasedButton) {
+            purchasedButton.classList.add('shop-item-purchased');
+            purchasedButton.setAttribute('aria-pressed', 'true');
+            const labels = purchasedButton.querySelectorAll('span');
+            if (labels.length > 1) labels[1].textContent = '✅ КУПЛЕНО';
+        }
         updateBrainEvolution();
         showToast(`✅ Нейросеть куплена: ${u.name}`);
         playBuySound();
