@@ -98,8 +98,27 @@ function cycleGameStyle() {
 function applyButtonColor(color) { document.body.classList.remove('btn-blue', 'btn-green', 'btn-red', 'btn-purple', 'btn-gold', 'btn-cyan', 'btn-pink'); if (color && color !== 'blue') document.body.classList.add('btn-' + color); localStorage.setItem('btnColor', color || 'blue'); document.querySelectorAll('.color-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.color === (color || 'blue'))); }
 
 // ===== ОСНОВНАЯ ЛОГИКА =====
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
     try { supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) { console.log('Ошибка Supabase:', e); }
+    // Anonymous Supabase Auth gives this browser a server-verified identity for protected writes.
+    window.authUserId = null;
+    if (supabaseClient) {
+        try {
+            let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) throw sessionError;
+            if (!sessionData.session) {
+                const signed = await supabaseClient.auth.signInAnonymously();
+                if (signed.error) throw signed.error;
+                sessionData = { session: signed.data.session };
+            }
+            window.authUserId = sessionData.session?.user?.id || null;
+            if (!window.authUserId) throw new Error('Supabase Auth user ID is missing');
+            console.log('[AUTH] Anonymous session ready:', window.authUserId);
+        } catch (authError) {
+            console.error('[AUTH] Anonymous sign-in failed:', authError);
+            showToast('⚠️ Не удалось подключить защищённую онлайн-сессию. Лидерборд временно недоступен.');
+        }
+    }
 
     // Глобальный сетевой шлюз. При выключенном онлайн-режиме разрешаем только чтение
     // системных настроек, чтобы игра могла узнать текущую версию и состояние переключателя.
@@ -618,8 +637,8 @@ window.addEventListener('load', () => {
 
     // ЛИДЕРБОРД
     async function syncLeaderboard() {
-        if (!supabaseClient) {
-            console.error('[LEADERBOARD] Supabase client is unavailable');
+        if (!supabaseClient || !window.authUserId) {
+            console.error('[LEADERBOARD] Protected Supabase Auth session is unavailable');
             return false;
         }
         const name = localStorage.getItem('gamePlayerName') || 'Аноним';
@@ -628,7 +647,8 @@ window.addEventListener('load', () => {
             const { data, error } = await supabaseClient
                 .from('leaderboard')
                 .upsert({
-                    player_id: String(playerId),
+                    player_id: window.authUserId,
+                    user_id: window.authUserId,
                     player_name: name,
                     score: String(score), // Send as text so very large values don't get parsed as bigint JSON integers.
                     updated_at: new Date().toISOString()
