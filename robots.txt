@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dimakolmakov41-source.github.io/neural-game676767/sitemap.xml
