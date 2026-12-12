@@ -25,7 +25,7 @@ h2{font-size:16px;margin:0 0 12px}label{display:block;color:#b8c9df;margin:12px 
 <div class="row" style="margin-top:14px"><button class="primary" id="loginBtn">Войти</button></div><div id="loginStatus"></div>
 </section>
 <section id="dashboard" class="hidden">
-<div class="card"><div class="row"><h2 style="flex:1">📊 Сводка ошибок</h2><button id="refreshBtn">↻ Обновить</button><button id="logoutBtn">Выйти</button></div>
+<div class="card"><div class="row"><h2 style="flex:1">📊 Сводка ошибок</h2><button id="refreshBtn">↻ Обновить</button><button class="danger" id="clearBtn">🗑 Очистить журнал</button><button id="logoutBtn">Выйти</button></div>
 <div class="stats"><div class="stat"><b id="total">—</b><span>Всего загружено</span></div><div class="stat"><b id="open">—</b><span>Не исправлено</span></div><div class="stat"><b id="done">—</b><span>Исправлено</span></div></div>
 <div class="row" style="margin-top:14px"><select id="filter"><option value="open">Только неисправленные</option><option value="all">Все ошибки</option><option value="done">Исправленные</option></select><span class="meta" id="updated" style="text-align:right">Последние 100 записей</span></div><div id="status"></div></div>
 <div class="card"><h2>🧯 Журнал ошибок</h2><div id="reports"><div class="empty">Загрузка...</div></div></div>
@@ -59,6 +59,7 @@ root.append(card);
 let cache=[];
 async function load(){ $('refreshBtn').disabled=true;status('status','Загружаем журнал...');try{const data=await call({action:'error_list',limit:100});cache=data.reports||[];render(cache);status('status','Журнал обновлён. Показаны последние '+cache.length+' записей.');$('updated').textContent='Обновлено: '+new Date().toLocaleTimeString('ru-RU')}catch(e){status('status',e.message,true)}finally{$('refreshBtn').disabled=false}}
 $('filter').addEventListener('change',()=>render(cache));$('refreshBtn').addEventListener('click',load);
+$('clearBtn').addEventListener('click',async()=>{if(!confirm('Очистить ВЕСЬ журнал ошибок? Все записи будут безвозвратно удалены.'))return;const btn=$('clearBtn');btn.disabled=true;status('status','Очищаем журнал ошибок...');try{await call({action:'error_clear_all'});cache=[];render(cache);status('status','Журнал ошибок полностью очищен.');$('updated').textContent='Очищено: '+new Date().toLocaleTimeString('ru-RU')}catch(e){status('status',e.message,true)}finally{btn.disabled=false}});
 $('loginBtn').addEventListener('click',async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||!password){status('loginStatus','Введи email и пароль.',true);return}$('loginBtn').disabled=true;status('loginStatus','Проверяем вход...');try{const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;show(true);await load()}catch(e){status('loginStatus',e.message,true)}finally{$('loginBtn').disabled=false}});
 $('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
 $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();show(false)});
