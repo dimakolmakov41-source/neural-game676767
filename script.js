@@ -630,7 +630,7 @@ window.addEventListener('load', () => {
                 .upsert({
                     player_id: String(playerId),
                     player_name: name,
-                    score,
+                    score: String(score), // Send as text so very large values don't get parsed as bigint JSON integers.
                     updated_at: new Date().toISOString()
                 }, { onConflict: 'player_id' })
                 .select('player_id, player_name, score')
