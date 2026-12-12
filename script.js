@@ -925,6 +925,8 @@ window.addEventListener('load', () => {
         if (btn) openPlayerProfile(btn.dataset.profileId);
     });
 
+    const mainLeaderboardButton = document.getElementById('leaderboardBtn');
+    if (mainLeaderboardButton) mainLeaderboardButton.textContent = '🏆 ТОП-100';
     document.getElementById('leaderboardBtn')?.addEventListener('click', showLeaderboard);
     document.getElementById('closeLeaderboardBtn')?.addEventListener('click', () => document.getElementById('leaderboardModal').classList.remove('show'));
     document.getElementById('submitLeaderboardBtn')?.addEventListener('click', async () => { const success = await syncLeaderboard(); if (success) { startupCache.leaderboard = null; showToast('✅ Твои очки обновлены в Топ-100!'); await showLeaderboard(); } else { showToast('❌ Ошибка отправки'); } });
