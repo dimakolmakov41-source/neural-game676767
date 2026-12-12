@@ -1362,6 +1362,9 @@ window.addEventListener('load', () => {
         }
         if (totalPages > 1) html += `<div class="pagination"><button class="page-btn" id="firstPageBtn2">${t('first_page')}</button><button class="page-btn" id="prevPageBtn2">${t('prev_page')}</button><span>${currentPage+1}/${totalPages}</span><button class="page-btn" id="nextPageBtn2">${t('next_page')}</button><button class="page-btn" id="lastPageBtn2">${t('last_page')}</button></div>`;
         const shopContainer = document.getElementById('shopNeurons');
+        // Магазин может быть не смонтирован, когда покупка завершилась из другого окна.
+        // Не прерываем покупку и обновление прогресса из-за отсутствующего контейнера.
+        if (!shopContainer) return;
         shopContainer.innerHTML = html;
         // Единая обработка кликов на уровне document в capture-фазе.
         // Срабатывает даже если обработчики промежуточных элементов блокируют событие.
