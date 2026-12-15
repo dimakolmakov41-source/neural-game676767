@@ -1575,7 +1575,26 @@ window.addEventListener('load', async () => {
     setInterval(() => { let passive = 0; helpers.forEach(h => { if(h.bought) passive += (h.power * h.level); }); passive *= getCoreGlobalMultiplier() * (1 + neuralCoreHelperRank * 0.05) * getTechHelperMultiplier() * getLabMultiplier('helpers'); if(passive > 0) { points += passive; updateUI(); } }, 1000);
 
     function canGetDailyGift() { return localStorage.getItem('dailyGiftDate') !== featureToday(); }
-    function claimDailyGift() { if(!canGetDailyGift()){showToast(t('daily_gift_already'));return;}const today=featureToday(),yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);let streak=Number(localStorage.getItem('dailyGiftStreak')||0);streak=localStorage.getItem('dailyGiftDate')===yesterday?Math.min(7,streak+1):1;localStorage.setItem('dailyGiftDate',today);localStorage.setItem('dailyGiftStreak',String(streak));const rp=50000+(streak-1)*10000,rs=25+(streak-1)*5;points+=rp;stars+=rs;totalStarsEarned+=rs;updateUI();saveGame();showToast('🎁 Серия '+streak+'/7: +'+formatNumber(rp)+'🧠 +'+rs+'⭐');playBuySound();updateDailyGiftUI();}
+    async function claimDailyGift() {
+        if (!supabaseClient || !window.authUserId) { showToast('❌ Нет защищённого подключения'); return; }
+        const btn = document.getElementById('dailyGiftBtn');
+        if (btn) btn.disabled = true;
+        try {
+            const { data, error } = await supabaseClient.rpc('claim_daily_gift');
+            if (error) throw error;
+            const result = Array.isArray(data) ? data[0] : data;
+            if (!result || result.claimed !== true) { localStorage.setItem('dailyGiftDate', featureToday()); showToast(t('daily_gift_already')); updateDailyGiftUI(); return; }
+            const rp = Number(result.reward_points), rs = Number(result.reward_stars), streak = Number(result.streak);
+            if (!Number.isSafeInteger(rp) || !Number.isSafeInteger(rs) || streak < 1 || streak > 7) throw new Error('Некорректный ответ сервера');
+            localStorage.setItem('dailyGiftDate', featureToday());
+            localStorage.setItem('dailyGiftStreak', String(streak));
+            points += rp; stars += rs; totalStarsEarned += rs;
+            updateUI(); saveGame();
+            showToast('🎁 Серия ' + streak + '/7: +' + formatNumber(rp) + '🧠 +' + rs + '⭐');
+            playBuySound(); updateDailyGiftUI();
+        } catch (error) { console.error('[DAILY GIFT] Claim failed:', error); showToast('❌ Не удалось получить подарок: ' + (error.message || 'ошибка')); }
+        finally { if (btn) btn.disabled = false; }
+    }
     function updateDailyGiftUI() { const btn = document.getElementById('dailyGiftBtn'); if (!btn) return; if (canGetDailyGift()) { btn.style.opacity = '1'; btn.style.animation = 'dailyGiftPulse 1.5s ease-in-out infinite'; } else { btn.style.opacity = '0.5'; btn.style.animation = 'none'; } }
 
     function checkAchievements() { let newUnlocked = false; ACHIEVEMENTS.forEach(ach => { if (!unlockedAchievements.includes(ach.id) && ach.condition()) { unlockedAchievements.push(ach.id); points += ach.points; stars += ach.stars; totalStarsEarned += ach.stars; newUnlocked = true; showToast(`${t('ach_unlocked')} ${ach.name}`); playBuySound(); } }); if (newUnlocked) { localStorage.setItem('neuralAch', JSON.stringify(unlockedAchievements)); renderAchievements(); } }
