@@ -429,7 +429,7 @@ window.addEventListener('load', async () => {
             }
 
             // Сохраняем
-            await supabaseClient.from('player_profiles').upsert({ player_id: playerId, player_name: safeName });
+            await supabaseClient.from('player_profiles').upsert({ player_id: playerId, user_id: window.authUserId, player_name: safeName });
             localStorage.setItem('gamePlayerName', safeName);
             showToast(`✅ Ник: ${safeName}`);
             
@@ -443,7 +443,7 @@ window.addEventListener('load', async () => {
         if (!supabaseClient) return;
         const myName = escapeHTML(localStorage.getItem('gamePlayerName') || 'Аноним');
         try {
-            await supabaseClient.from('online_players').upsert({ player_id: playerId, player_name: myName, last_seen: new Date().toISOString() }, { onConflict: 'player_id' });
+            await supabaseClient.from('online_players').upsert({ player_id: playerId, user_id: window.authUserId, player_name: myName, last_seen: new Date().toISOString() }, { onConflict: 'player_id' });
             const thirtySecsAgo = new Date(Date.now() - 30000).toISOString();
             const { count, error } = await supabaseClient.from('online_players').select('*', { count: 'exact', head: true }).gte('last_seen', thirtySecsAgo);
             if (!error && count !== null) { const el = document.getElementById('onlinePlayersNum'); if (el) el.innerText = count; }
@@ -498,7 +498,7 @@ window.addEventListener('load', async () => {
     window.addReaction = async function(msgId, type) {
         if (!supabaseClient) return;
         try {
-            const { error } = await supabaseClient.from('chat_reactions').insert([{ message_id: msgId, player_id: playerId, reaction: type }]);
+            const { error } = await supabaseClient.from('chat_reactions').insert([{ message_id: msgId, player_id: playerId, user_id: window.authUserId, reaction: type }]);
             if (error && error.code === '23505') {
                 showToast('Вы уже ставили эту реакцию');
             } else {
@@ -516,7 +516,7 @@ window.addEventListener('load', async () => {
         const name = escapeHTML(localStorage.getItem('gamePlayerName') || 'Аноним');
         try {
             const safeMessage = text.substring(0, 200);
-            const { error } = await supabaseClient.from('global_chat').insert([{ player_id: playerId, player_name: name, message: safeMessage }]);
+            const { error } = await supabaseClient.from('global_chat').insert([{ player_id: playerId, user_id: window.authUserId, player_name: name, message: safeMessage }]);
             if (error) { showToast(`❌ Ошибка отправки: ${error.message}`); } else { loadChatMessages(); }
         } catch(e) { showToast('❌ Ошибка сети'); }
     }
@@ -551,7 +551,7 @@ window.addEventListener('load', async () => {
     async function callPlayer(targetId, targetName) {
         const myName = escapeHTML(localStorage.getItem('gamePlayerName') || 'Аноним');
         if (!supabaseClient) return;
-        const { data, error } = await supabaseClient.from('duels').insert([{ player1_id: playerId, player1_name: myName, player2_id: targetId, player2_name: targetName, status: 'waiting' }]).select();
+        const { data, error } = await supabaseClient.from('duels').insert([{ player1_id: playerId, player1_name: myName, player2_id: targetId, player2_name: targetName, user_id: window.authUserId, status: 'waiting' }]).select();
         if (error || !data) { showToast(t('duel_error')); return; }
         currentDuelId = data[0].id; myDuelRole = 'player1';
         document.getElementById('tourneyTargetNameWait').innerText = targetName;
@@ -688,7 +688,7 @@ window.addEventListener('load', async () => {
     };
     async function ensureMyFriendProfile() {
         const { error } = await supabaseClient.from('player_profiles').upsert({
-            player_id: playerId, player_name: getMyFriendName()
+            player_id: playerId, user_id: window.authUserId, player_name: getMyFriendName()
         }, { onConflict: 'player_id' });
         if (error) throw error;
     }
@@ -767,7 +767,7 @@ window.addEventListener('load', async () => {
             if (existingError) throw existingError;
             if (existing?.length) { setFriendStatus(existing[0].status === 'accepted' ? 'Вы уже друзья.' : 'Запрос уже существует.', true); return; }
             const { error } = await supabaseClient.from('friends').insert({
-                player_id: playerId, friend_id: target.player_id,
+                player_id: playerId, friend_id: target.player_id, user_id: window.authUserId,
                 player_name: getMyFriendName(), friend_name: target.player_name, status: 'pending'
             });
             if (error) throw error;
@@ -890,7 +890,7 @@ window.addEventListener('load', async () => {
         setProfileEditStatus(t('profile_saving'));
         try {
             const { error } = await supabaseClient.from('player_profiles').upsert({
-                player_id: playerId, player_name: playerName,
+                player_id: playerId, user_id: window.authUserId, player_name: playerName,
                 avatar: selectedProfileAvatar, bio, updated_at: new Date().toISOString()
             }, { onConflict: 'player_id' });
             if (error) throw error;
