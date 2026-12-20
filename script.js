@@ -2123,6 +2123,9 @@ window.addEventListener('load', async () => {
     let reloadSeconds = reloadTimeMinutes * 60;
     setInterval(() => { if (reloadSeconds > 0) { reloadSeconds--; const el = document.getElementById('reloadCountdown'); if (el) el.innerText = `${Math.floor(reloadSeconds / 60)}:${(reloadSeconds % 60).toString().padStart(2, '0')}`; if (reloadSeconds === 0) { showToast(t('reload_toast')); saveGame(); setTimeout(() => location.reload(), 2000); } } }, 1000);
     setInterval(() => {
+        // Не обновляем lastSaveTime, пока игра скрыта: иначе фоновый таймер
+        // может постоянно сдвигать момент ухода и обнулять офлайн-доход.
+        if (document.visibilityState !== 'visible') return;
         const ok = saveGame();
         if (!ok) console.error('[SAVE] Автосохранение не удалось');
     }, 5000);
