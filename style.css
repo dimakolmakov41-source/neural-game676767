@@ -1397,3 +1397,8 @@ button:active, .menu-btn:active, .action-btn:active, .modal-btn:active {
     .stream-embed-wrap { min-height: 300px; border-radius: 22px; }
     .stream-embed-wrap iframe { min-height: 300px; }
 }
+
+
+/* Version 7.0.1 — Data Crystals shop */
+.neural-shop-balances { flex-wrap: wrap; }
+.neural-balance:has(#neuralShopDC) { border-color: rgba(91, 190, 255, .55); box-shadow: 0 0 12px rgba(45, 170, 255, .14); }
