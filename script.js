@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
-const GAME_VERSION = "17.3";
+const GAME_VERSION = "7.0.1";
 const SAVE_KEY = "neuralEvoSave";
 const ENABLE_HTML_PROTECTION = true; // <--- TRUE / FALSE (Включить / Выключить защиту)
 const SUPABASE_URL = 'https://kbkmueilgjmintuwkfzv.supabase.co';
@@ -381,7 +381,7 @@ window.addEventListener('load', async () => {
     // Loading screen stays visible until startup preloads finish (with a safe timeout).
     document.getElementById('menuVersion').innerText = `v${GAME_VERSION}`;
 
-    let points = 10, stars = 0, dataCrystals = 0, totalClicks = 0, purchasedCount = 1, totalStarsEarned = 0, sessionClicks = 0, godMode = false, comboCounter = 0, gameStartTime = Date.now(), playtimeInterval = null, sleepMsgTimer = null, sleepMsgShowing = false, prestigeLevel = 0, lastSaveTime = Date.now();
+    let points = 10, stars = 0, dataCrystals = 0, dcShopOwned = { clickAmp: false, helperCore: false, quantumCore: false }, totalClicks = 0, purchasedCount = 1, totalStarsEarned = 0, sessionClicks = 0, godMode = false, comboCounter = 0, gameStartTime = Date.now(), playtimeInterval = null, sleepMsgTimer = null, sleepMsgShowing = false, prestigeLevel = 0, lastSaveTime = Date.now();
     let neuralCoreLevel = 0, neuralCoreClickRank = 0, neuralCoreHelperRank = 0, neuralCoreCritRank = 0;
     const PRESTIGE_BONUS_PER_LEVEL = 0.1, OFFLINE_MAX_HOURS = 8, OFFLINE_RATE = 0.3, BOOST_MULTIPLIER = 5, BOOST_PRICE = 100, BOOST_DURATION = 5 * 60 * 1000, BIRTHDAY_BOOST_MULT = 10, BIRTHDAY_BOOST_DURATION = 360610 * 1000, MARCH8_BOOST_MULT = 15, MARCH8_BOOST_DURATION = 70 * 3600 * 1000, X10_BOOST_MULT = 10, X10_BOOST_DURATION = 5 * 3600 * 1000, AUTOCLICKER_PRICE = 2500;
     let boostEndTime = 0, boostInterval = null, birthdayBoostEndTime = 0, march8BoostEndTime = 0, x10BoostEndTime = 0, autoclickerLevel = 1, autoclickerBought = false, autoclickerInterval = null;
@@ -1572,7 +1572,7 @@ window.addEventListener('load', async () => {
     function updateAutoClickerUI() { const btn = document.getElementById('autoclickerBtn'); if (!btn) return; if (autoclickerBought) { btn.innerText = t('autoclicker_active'); btn.classList.add('active'); btn.style.background = 'linear-gradient(145deg, #2e7d32, #1a5a20)'; btn.style.borderColor = '#66cc66'; } else { btn.innerText = t('autoclicker'); btn.classList.remove('active'); btn.style.background = ''; btn.style.borderColor = ''; } }
     function buyAutoclicker() { if (autoclickerBought) { showToast(t('autoclicker_bought')); return; } if (stars < AUTOCLICKER_PRICE) { showToast(t('autoclicker_no_stars')); return; } stars -= AUTOCLICKER_PRICE; autoclickerBought = true; startAutoclicker(); updateAutoClickerUI(); updateUI(); saveGame(); showToast(t('autoclicker_bought')); playBuySound(); }
     function startAutoclicker() { if (autoclickerInterval) clearInterval(autoclickerInterval); if (!autoclickerBought) return; let rate = 10; if (autoclickerRateBonus > 0) rate = autoclickerRateBonus; autoclickerInterval = setInterval(() => { points += getClickPower(); totalClicks++; sessionClicks++; updateUI(); }, 1000 / rate); }
-    setInterval(() => { let passive = 0; helpers.forEach(h => { if(h.bought) passive += (h.power * h.level); }); passive *= getCoreGlobalMultiplier() * (1 + neuralCoreHelperRank * 0.05) * getTechHelperMultiplier() * getLabMultiplier('helpers'); if(passive > 0) { points += passive; updateUI(); } }, 1000);
+    setInterval(() => { let passive = 0; helpers.forEach(h => { if(h.bought) passive += (h.power * h.level); }); passive *= getCoreGlobalMultiplier() * (1 + neuralCoreHelperRank * 0.05) * getTechHelperMultiplier() * getLabMultiplier('helpers') * (dcShopOwned.helperCore ? 1.20 : 1); if(passive > 0) { points += passive; updateUI(); } }, 1000);
 
     function canGetDailyGift() { return localStorage.getItem('dailyGiftDate') !== featureToday(); }
     async function claimDailyGift() {
@@ -1745,6 +1745,8 @@ window.addEventListener('load', async () => {
 
         base *= getPrestigeMultiplier(); base *= getSkinMultiplier();
         base *= getCoreGlobalMultiplier() * (1 + neuralCoreClickRank * 0.05);
+        if (dcShopOwned.clickAmp) base *= 1.10;
+        if (dcShopOwned.quantumCore) base *= 1.25;
         base *= getFeatureMultiplier() * getTechClickMultiplier() * getLabMultiplier('click');
         return Math.floor(base);
     }
@@ -1804,7 +1806,7 @@ window.addEventListener('load', async () => {
         lastSaveTime = Date.now();
         try {
         const saveData = {
-            points, stars, dataCrystals, totalClicks, purchasedCount, totalStarsEarned, godMode,
+            points, stars, dataCrystals, dcShopOwned, totalClicks, purchasedCount, totalStarsEarned, godMode,
             comboCounter, prestigeLevel, neuralCoreLevel, neuralCoreClickRank, neuralCoreHelperRank, neuralCoreCritRank, birthdayBoostEndTime, march8BoostEndTime,
             x10BoostEndTime, autoclickerBought, autoclickerLevel, unlockedAchievements,
             helpers: helpers.map(h => ({ bought: h.bought, level: h.level })),
@@ -1881,6 +1883,7 @@ window.addEventListener('load', async () => {
                 points = d.points !== undefined ? Number(d.points) : 10;
                 stars = d.stars !== undefined ? Number(d.stars) : (d.diamonds !== undefined ? Math.floor(d.diamonds / 10) : 0);
                 dataCrystals = Math.max(0, Math.floor(Number(d.dataCrystals) || 0));
+                dcShopOwned = { clickAmp: d.dcShopOwned?.clickAmp === true, helperCore: d.dcShopOwned?.helperCore === true, quantumCore: d.dcShopOwned?.quantumCore === true };
                 totalClicks = d.totalClicks ?? 0;
                 purchasedCount = d.purchasedCount ?? 1;
                 totalStarsEarned = d.totalStarsEarned || d.totalDiamondsEarned || 0;
@@ -2015,13 +2018,32 @@ window.addEventListener('load', async () => {
     const neuralShopModal = document.getElementById('neuralShopModal');
     let neuralShopCategory = 'best';
     function refreshNeuralShopBalances() {
-        const p = document.getElementById('neuralShopPoints'), st = document.getElementById('neuralShopStars');
+        const p = document.getElementById('neuralShopPoints'), st = document.getElementById('neuralShopStars'), dc = document.getElementById('neuralShopDC');
         if (p) p.textContent = formatNumber(points);
         if (st) st.textContent = formatNumber(stars);
+        if (dc) dc.textContent = formatNumber(dataCrystals);
     }
     function neuralProduct(title, icon, desc, price, color, action, disabled=false) {
         return {title,icon,desc,price,color,action,disabled};
     }
+    function buyDCShopItem(id) {
+        const items = {
+            clickAmp: { price: 10, name: 'Кристаллический усилитель' },
+            helperCore: { price: 20, name: 'Процессор данных' },
+            quantumCore: { price: 35, name: 'Квантовое ядро' }
+        };
+        const item = items[id];
+        if (!item || dcShopOwned[id]) { showToast('✅ Уже приобретено'); return; }
+        if (dataCrystals < item.price) { showToast('❌ Нужно ещё ' + (item.price - dataCrystals) + ' DC'); return; }
+        dataCrystals -= item.price;
+        dcShopOwned[id] = true;
+        updateUI();
+        saveGame();
+        showToast('💠 Куплено: ' + item.name);
+        playBuySound();
+        renderNeuralShop();
+    }
+
     function neuralShopProducts(category) {
         const products = {
             best: [
@@ -2030,6 +2052,11 @@ window.addEventListener('load', async () => {
                 neuralProduct('Помощники','👷','Пассивный доход каждую секунду','ОТКРЫТЬ','gold',()=>{closeNeuralShop();document.getElementById('shopPanel')?.classList.add('show');switchShopTab('helpers');})
             ],
             premium: [],
+            crystals: [
+                neuralProduct('Кристаллический усилитель','💠','Постоянно увеличивает силу клика на 10%',dcShopOwned.clickAmp?'✅ КУПЛЕНО':'10 DC','purple',()=>buyDCShopItem('clickAmp'),dcShopOwned.clickAmp),
+                neuralProduct('Процессор данных','🔷','Постоянно увеличивает доход помощников на 20%',dcShopOwned.helperCore?'✅ КУПЛЕНО':'20 DC','blue',()=>buyDCShopItem('helperCore'),dcShopOwned.helperCore),
+                neuralProduct('Квантовое ядро','💎','Редкое ядро: постоянно увеличивает силу клика на 25%',dcShopOwned.quantumCore?'✅ КУПЛЕНО':'35 DC','green',()=>buyDCShopItem('quantumCore'),dcShopOwned.quantumCore)
+            ],
             neurons: [],
             skins: [
                 ...SKINS.map(skin=>{const owned=purchasedSkins.includes(skin.id)||skin.id==='normal';return neuralProduct(t('skin_'+skin.id),skin.id==='halloween'?'🎃':skin.id==='amethyst'?'💎':'🧠','Множитель скина ×'+skin.mult,owned?(currentSkin===skin.id?'ЭКИПИРОВАН':'ВЫБРАТЬ'):skin.price+' ⭐', 'gold',()=>{if(owned){currentSkin=skin.id;localStorage.setItem('currentSkin',skin.id);applySkin();saveGame();renderNeuralShop();}else buySkin(skin.id);},currentSkin===skin.id);})
