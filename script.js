@@ -1441,7 +1441,64 @@ window.addEventListener('load', async () => {
     }
 
     function buySkin(id) { const skin = SKINS.find(s => s.id === id); if (!skin) return; if (stars < skin.price) { showToast(`❌ ${t('need_stars')} ${skin.price}⭐`); return; } stars -= skin.price; purchasedSkins.push(id); localStorage.setItem('purchasedSkins', JSON.stringify(purchasedSkins)); currentSkin = id; localStorage.setItem('currentSkin', id); updateUI(); applySkin(); saveGame(); renderShopSkins(); showToast(`✅ ${t('skin_' + skin.id)} ${t('skin_bought')}`); playBuySound(); }
-    function applySkin() { const brain = document.getElementById('clickableObject'); if (!brain) return; brain.classList.remove('skin-normal', 'skin-halloween', 'skin-amethyst'); brain.classList.add('skin-' + currentSkin); const emoji = document.getElementById('brainEmoji'); if (emoji) { if (currentSkin === 'normal') { emoji.innerText = '🧠'; emoji.style.display = 'block'; } else if (currentSkin === 'halloween') { emoji.innerText = '🎃'; emoji.style.display = 'block'; } else if (currentSkin === 'amethyst') { emoji.style.display = 'none'; } } updateBrainEvolution(); }
+    const CUSTOM_BRAIN_PHOTO_KEY = 'customBrainPhotoV1';
+    function applyCustomBrainPhoto() {
+        const brain = document.getElementById('clickableObject');
+        if (!brain) return;
+        const savedPhoto = localStorage.getItem(CUSTOM_BRAIN_PHOTO_KEY);
+        let image = brain.querySelector('.custom-brain-photo');
+        if (savedPhoto) {
+            if (!image) {
+                image = document.createElement('img');
+                image.className = 'custom-brain-photo';
+                image.alt = 'Выбранное изображение мозга';
+                image.draggable = false;
+                brain.prepend(image);
+            }
+            if (image.src !== savedPhoto) image.src = savedPhoto;
+            brain.classList.add('has-custom-image');
+        } else {
+            image?.remove();
+            brain.classList.remove('has-custom-image');
+        }
+        const resetBtn = document.getElementById('resetBrainPhotoBtn');
+        if (resetBtn) resetBtn.hidden = !savedPhoto;
+    }
+    function applySkin() {
+        const brain = document.getElementById('clickableObject');
+        if (!brain) return;
+        brain.classList.remove('skin-normal', 'skin-halloween', 'skin-amethyst');
+        brain.classList.add('skin-' + currentSkin);
+        const emoji = document.getElementById('brainEmoji');
+        const hasCustomPhoto = !!localStorage.getItem(CUSTOM_BRAIN_PHOTO_KEY);
+        if (emoji) {
+            if (hasCustomPhoto || currentSkin === 'amethyst') emoji.style.display = 'none';
+            else { emoji.innerText = currentSkin === 'halloween' ? '🎃' : '🧠'; emoji.style.display = 'block'; }
+        }
+        applyCustomBrainPhoto();
+        updateBrainEvolution();
+    }
+    async function saveCustomBrainPhoto(file) {
+        if (!file || !file.type.startsWith('image/')) throw new Error('Выбери файл изображения.');
+        if (file.size > 8 * 1024 * 1024) throw new Error('Исходное фото должно быть меньше 8 МБ.');
+        let bitmap;
+        try { bitmap = await createImageBitmap(file); }
+        catch (_) { throw new Error('Не удалось открыть это изображение.'); }
+        try {
+            const maxSide = 512, scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+            canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Браузер не поддерживает обработку фото.');
+            ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/webp', 0.82);
+            if (dataUrl.length > 650000) throw new Error('Фото слишком большое после обработки. Выбери другое.');
+            localStorage.setItem(CUSTOM_BRAIN_PHOTO_KEY, dataUrl);
+            applySkin();
+            showToast('📷 Фото мозга обновлено!');
+        } finally { bitmap.close?.(); }
+    }
     function getSkinMultiplier() { return SKINS.find(s => s.id === currentSkin)?.mult || 1; }
     function buyUpgrade(index, clickedButton = null) {
         const u = upgrades[index];
@@ -1972,6 +2029,20 @@ window.addEventListener('load', async () => {
 
     function handlePointerDown(e) { e.preventDefault(); if (e.pointerType === 'mouse' && e.button !== 0) return; const gain = getClickPower(); processSingleClick(gain, e.clientX, e.clientY); const brain = document.getElementById('clickableObject'); if(brain) { brain.style.transform = 'scale(0.92)'; setTimeout(() => brain.style.transform = '', 120); } updateUI(); saveGame(); }
     const clickable = document.getElementById('clickableObject'); if (clickable) { clickable.addEventListener('pointerdown', handlePointerDown); }
+    const brainPhotoInput = document.getElementById('brainPhotoInput');
+    document.getElementById('chooseBrainPhotoBtn')?.addEventListener('click', () => brainPhotoInput?.click());
+    brainPhotoInput?.addEventListener('change', async () => {
+        const file = brainPhotoInput.files?.[0];
+        try { if (file) await saveCustomBrainPhoto(file); }
+        catch (error) { console.error('[BRAIN PHOTO]', error); showToast('❌ ' + (error.message || 'Не удалось сохранить фото.')); }
+        finally { brainPhotoInput.value = ''; }
+    });
+    document.getElementById('resetBrainPhotoBtn')?.addEventListener('click', () => {
+        localStorage.removeItem(CUSTOM_BRAIN_PHOTO_KEY);
+        applySkin();
+        showToast('🧠 Обычный мозг восстановлен.');
+    });
+
 
     const tutorialOverlay = document.getElementById('tutorialOverlay'), tutorialStep1 = document.getElementById('tutorialStep1'), tutorialStep2 = document.getElementById('tutorialStep2');
     function showTutorial() { tutorialStep1?.classList.remove('hidden'); tutorialStep2?.classList.add('hidden'); tutorialOverlay?.classList.add('show'); }
