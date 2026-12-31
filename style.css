@@ -1421,3 +1421,57 @@ body.bg-snow-game::after { background-position: 110px 80px; background-size: 190
 .brain .skin-emoji { position: relative; display: inline-block; line-height: 1; }
 .brain .skin-emoji .snow-game-hat { position: absolute; z-index: 8; width: 1.55em; height: 1.32em; object-fit: contain; top: -0.68em; left: 50%; transform: translateX(-50%); pointer-events: none; user-select: none; filter: drop-shadow(0 3px 4px rgba(20, 54, 91, .28)); }
 @media (prefers-reduced-motion: reduce) { body.bg-snow-game::before, body.bg-snow-game::after { animation: none; } }
+
+
+/* Compact rectangular corner controls: keep the top HUD unobstructed. */
+.shop-orb-btn,
+.shop-orb-btn:hover,
+.shop-orb-btn:active {
+  position: absolute !important;
+  top: 10px !important;
+  left: 10px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  padding: 0 11px !important;
+  border-radius: 11px !important;
+  display: inline-flex !important;
+  gap: 5px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  background: linear-gradient(135deg, #24496b, #172b49) !important;
+  border: 1px solid rgba(151, 204, 255, .75) !important;
+  box-shadow: 0 3px 10px rgba(0,0,0,.28) !important;
+  opacity: .96 !important;
+  transform: none;
+}
+.corner-chat-btn,
+.corner-chat-btn:hover,
+.corner-chat-btn:active {
+  position: fixed !important;
+  top: 10px !important;
+  right: 10px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  padding: 0 11px !important;
+  border-radius: 11px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  background: linear-gradient(135deg, #24496b, #172b49) !important;
+  border: 1px solid rgba(151, 204, 255, .75) !important;
+  box-shadow: 0 3px 10px rgba(0,0,0,.28) !important;
+  opacity: .96 !important;
+  transform: none;
+}
+body.bg-hacker .shop-orb-btn,
+body.bg-hacker .corner-chat-btn {
+  background: #001a00 !important;
+  border-color: #00ff41 !important;
+}
