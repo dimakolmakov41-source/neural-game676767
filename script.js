@@ -99,6 +99,15 @@ function applyButtonColor(color) { document.body.classList.remove('btn-blue', 'b
 
 // ===== ОСНОВНАЯ ЛОГИКА =====
 document.addEventListener('DOMContentLoaded', async () => {
+    // Bind the primary menu controls before any network request or async startup.
+    // These controls must remain usable even if Supabase/CDN initialization stalls.
+    document.getElementById('playBtn')?.addEventListener('click', () => {
+        if (!localStorage.getItem('tutorialDone')) { showTutorial(); return; }
+        goToGame();
+    });
+    document.getElementById('settingsBtn')?.addEventListener('click', () => {
+        document.getElementById('settingsModal')?.classList.add('show');
+    });
     // Load Supabase as an optional dependency. A CDN failure must not prevent
     // the local game UI and its button handlers from starting.
     try {
@@ -2079,7 +2088,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('tutorialYes')?.addEventListener('click', () => { tutorialStep1.classList.add('hidden'); tutorialStep2.classList.remove('hidden'); });
     document.getElementById('tutorialNo')?.addEventListener('click', () => { localStorage.setItem('tutorialDone', 'true'); tutorialOverlay?.classList.remove('show'); goToGame(); });
     document.getElementById('tutorialOk')?.addEventListener('click', () => { localStorage.setItem('tutorialDone', 'true'); tutorialOverlay?.classList.remove('show'); goToGame(); });
-    document.getElementById('playBtn')?.addEventListener('click', () => { if (!localStorage.getItem('tutorialDone')) { showTutorial(); return; } goToGame(); });
     document.getElementById('prestigeBtn')?.addEventListener('click', () => { updatePrestigeDisplay(); document.getElementById('prestigeModal')?.classList.add('show'); });
     document.getElementById('neuralCoreBtn')?.addEventListener('click', openNeuralCore);
     document.getElementById('closeNeuralCoreBtn')?.addEventListener('click', () => document.getElementById('neuralCoreModal')?.classList.remove('show'));
@@ -2204,7 +2212,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('achBtn')?.addEventListener('click', () => { renderAchievements(); document.getElementById('achOverlay')?.classList.add('show'); });
     document.getElementById('achCloseBtn')?.addEventListener('click', () => document.getElementById('achOverlay')?.classList.remove('show'));
     document.getElementById('factCloseBtn')?.addEventListener('click', () => document.getElementById('factOverlay')?.classList.remove('show'));
-    document.getElementById('settingsBtn')?.addEventListener('click', () => document.getElementById('settingsModal').classList.add('show'));
     applyGameStyle(localStorage.getItem('gameVisualStyle') || 'normal', false);
     document.getElementById('closeSettings')?.addEventListener('click', () => document.getElementById('settingsModal').classList.remove('show'));
     document.getElementById('resetGameBtn')?.addEventListener('click', () => { if (confirm("Сбросить всё? / Reset all?")) { localStorage.clear(); location.reload(); } });
