@@ -13,6 +13,7 @@ let activeAbuseEffects = [];
 let globalEventMultiplier = 1, saleData = { active: false, discount_percent: 0 }, rouletteCost = 250, autoclickerRateBonus = 0, customTheme = "normal", weatherData = { active: false, type: "none" }, phrasesData = { sleep: "😴 Спишь?", combo: "🔥 x2 КОМБО!", crit: "💥 КРИТИЧЕСКИЙ КЛИК! x10!" }, tickerData = { active: false, text: "" }, starsData = { chance: 0.0001, amount: 3 }, reloadTimeMinutes = 3;
 
 let globalBoost = { active: false, type: 'points', multiplier: 1, text: '' };
+let snowGameEnabled = false;
 
 let currentLang = 'ru';
 try { currentLang = localStorage.getItem('gameLang') || 'ru'; }
@@ -66,9 +67,10 @@ function isMarch8() { const n = new Date(); return n.getMonth() === 2 && n.getDa
 
 function applyTheme() {
     const body = document.body; const brain = document.getElementById('clickableObject'); const brainEmoji = document.getElementById('brainEmoji'); const starLabel = document.getElementById('starLabel'); const sleepMsg = document.getElementById('sleepMsg'); const reloadTimer = document.getElementById('reloadTimer'); const title = document.getElementById('gameTitle'); const partyHat = document.getElementById('partyHat'); const flowerDecor = document.getElementById('flowerDecor'); const brainSpeech = document.getElementById('brainSpeech');
-    body.classList.remove('bg-halloween', 'bg-newyear', 'bg-hacker', 'bg-birthday', 'bg-march8'); body.classList.remove('bg-early-autumn', 'bg-golden', 'bg-rainy', 'bg-late', 'bg-forest', 'bg-park', 'bg-mountains', 'bg-village'); if (brain) brain.classList.remove('halloween-brain', 'newyear-brain', 'birthday-brain', 'march8-brain');
-    const oldHat = brain ? brain.querySelector('.santa-hat') : null; if (oldHat) oldHat.remove(); if (partyHat) partyHat.style.display = 'none'; if (flowerDecor) flowerDecor.style.display = 'none'; if (brainSpeech) brainSpeech.style.display = 'none';
-    if (isBirthday()) { body.classList.add('bg-birthday'); if (brain) brain.classList.add('birthday-brain'); if (partyHat) partyHat.style.display = 'block'; if (starLabel) starLabel.innerHTML = '⭐ <span id="stars">' + (window.__stars || 0) + '</span>'; }
+    body.classList.remove('bg-halloween', 'bg-newyear', 'bg-hacker', 'bg-birthday', 'bg-march8', 'bg-snow-game'); body.classList.remove('bg-early-autumn', 'bg-golden', 'bg-rainy', 'bg-late', 'bg-forest', 'bg-park', 'bg-mountains', 'bg-village'); if (brain) brain.classList.remove('halloween-brain', 'newyear-brain', 'birthday-brain', 'march8-brain', 'snow-game-brain');
+    const oldHat = brain ? brain.querySelector('.santa-hat, .snow-game-hat') : null; if (oldHat) oldHat.remove(); if (partyHat) partyHat.style.display = 'none'; if (flowerDecor) flowerDecor.style.display = 'none'; if (brainSpeech) brainSpeech.style.display = 'none';
+    if (snowGameEnabled) { body.classList.add('bg-snow-game'); if (brain) { brain.classList.add('snow-game-brain'); const hat = document.createElement('img'); hat.className = 'snow-game-hat'; hat.src = './assets/brainornament/newyarsbrainhat'; hat.alt = ''; hat.draggable = false; brain.appendChild(hat); } if (starLabel) starLabel.innerHTML = '❄️ <span id="stars">' + (window.__stars || 0) + '</span>'; }
+    else if (isBirthday()) { body.classList.add('bg-birthday'); if (brain) brain.classList.add('birthday-brain'); if (partyHat) partyHat.style.display = 'block'; if (starLabel) starLabel.innerHTML = '⭐ <span id="stars">' + (window.__stars || 0) + '</span>'; }
     else if (isMarch8()) { body.classList.add('bg-march8'); if (brain) brain.classList.add('march8-brain'); if (flowerDecor) flowerDecor.style.display = 'block'; if (brainSpeech) brainSpeech.style.display = 'block'; if (starLabel) starLabel.innerHTML = '⭐ <span id="stars">' + (window.__stars || 0) + '</span>'; }
     else if (isHalloween()) { body.classList.add('bg-halloween'); if (brain) brain.classList.add('halloween-brain'); if (starLabel) starLabel.innerHTML = '🍬 <span id="stars">' + (window.__stars || 0) + '</span>'; }
     else if (isNewYear()) { body.classList.add('bg-newyear'); if (brain) { brain.classList.add('newyear-brain'); const hat = document.createElement('span'); hat.className = 'santa-hat'; hat.innerText = '🎅'; brain.appendChild(hat); } if (starLabel) starLabel.innerHTML = '❄️ <span id="stars">' + (window.__stars || 0) + '</span>'; }
@@ -276,6 +278,8 @@ window.addEventListener('load', async () => {
             const { data, error } = await supabaseClient.from('game_settings').select('*').limit(1).maybeSingle();
             if (error) { console.log('game_settings ошибка:', error.message); return; }
             if (!data) { console.log('game_settings: нет данных в таблице'); return; }
+            const nextSnowGameEnabled = data.snow_game === true;
+            if (snowGameEnabled !== nextSnowGameEnabled) { snowGameEnabled = nextSnowGameEnabled; applyTheme(); }
 
             const { data: adminData, error: adminError } = await supabaseClient
                 .from('admin_settings')
