@@ -674,7 +674,7 @@ window.addEventListener('load', async () => {
         if (!supabaseClient) return;
         const cachedLeaderboard = startupCache.leaderboard && Date.now() - startupCache.leaderboard.time < 30000 ? startupCache.leaderboard : null;
         startupCache.leaderboard = null;
-        const { data, error } = cachedLeaderboard ? { data: cachedLeaderboard.data, error: null } : await supabaseClient.from('leaderboard').select('*').order('score', { ascending: false }).limit(100);
+        const { data, error } = cachedLeaderboard ? { data: cachedLeaderboard.data, error: null } : await supabaseClient.from('leaderboard').select('player_id, player_name, score, updated_at').order('score', { ascending: false }).limit(100);
         if (error || !data) { list.innerHTML = 'Ошибка загрузки'; return; }
         list.innerHTML = data.map((p, i) => `<div style="display:flex; justify-content:space-between; padding:10px 5px; border-bottom:1px solid #333; font-weight:bold; font-size:15px;"><span>${i+1}. ${escapeHTML(p.player_name)}</span> <span style="color:#ffd966;">🧠 ${formatNumber(p.score)}</span></div>`).join('');
     }
@@ -973,7 +973,7 @@ window.addEventListener('load', async () => {
                 if (!error && data) startupCache.tourney = { data, time: Date.now() };
             })(),
             (async () => {
-                const { data, error } = await supabaseClient.from('leaderboard').select('*').order('score', { ascending: false }).limit(100);
+                const { data, error } = await supabaseClient.from('leaderboard').select('player_id, player_name, score, updated_at').order('score', { ascending: false }).limit(100);
                 if (!error && data) startupCache.leaderboard = { data, time: Date.now() };
             })(),
             (async () => {
