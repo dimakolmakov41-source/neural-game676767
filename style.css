@@ -1537,3 +1537,26 @@ body.bg-snow-game .achievements-btn:hover,
 body.bg-snow-game .leaderboard-btn:hover {
   box-shadow: 0 0 16px rgba(115, 202, 255, .48) !important;
 }
+
+
+/* Keep the eyes aligned with the brain emoji, not the outer click circle. */
+.brain .eyes {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 1.65em !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  z-index: 1 !important;
+}
+.brain .skin-emoji {
+  position: relative;
+  z-index: 2 !important;
+}
+.brain .eyes .eye {
+  flex: 0 0 auto;
+}
