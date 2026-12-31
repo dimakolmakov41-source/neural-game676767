@@ -1,4 +1,4 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+let createClient = null;
 import { TRANSLATIONS } from './translations.js';
 
 const GAME_VERSION = "7.0.1";
@@ -99,6 +99,18 @@ function applyButtonColor(color) { document.body.classList.remove('btn-blue', 'b
 
 // ===== ОСНОВНАЯ ЛОГИКА =====
 document.addEventListener('DOMContentLoaded', async () => {
+    // Load Supabase as an optional dependency. A CDN failure must not prevent
+    // the local game UI and its button handlers from starting.
+    try {
+        const supabaseModule = await Promise.race([
+            import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase CDN import timeout')), 4000))
+        ]);
+        createClient = supabaseModule.createClient;
+    } catch (dependencyError) {
+        console.error('[BOOT] Supabase library unavailable; starting offline:', dependencyError);
+        supabaseClient = null;
+    }
     try { supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) { console.log('Ошибка Supabase:', e); }
     // Anonymous Supabase Auth gives this browser a server-verified identity for protected writes.
     window.authUserId = null;
