@@ -1,4 +1,4 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+let createClient = null;
 import { TRANSLATIONS } from './translations.js';
 
 const GAME_VERSION = "7.0.1";
@@ -99,24 +99,41 @@ function applyButtonColor(color) { document.body.classList.remove('btn-blue', 'b
 
 // ===== ОСНОВНАЯ ЛОГИКА =====
 window.addEventListener('load', async () => {
+    // Optional network dependency: the game module itself must execute even if CDN is unavailable.
+    try {
+        const supabaseModule = await Promise.race([
+            import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase CDN timeout')), 4000))
+        ]);
+        createClient = supabaseModule.createClient;
+    } catch (dependencyError) {
+        console.error('[BOOT] Supabase unavailable; continuing without online services:', dependencyError);
+    }
     try { supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) { console.log('Ошибка Supabase:', e); }
     // Anonymous Supabase Auth gives this browser a server-verified identity for protected writes.
     window.authUserId = null;
     if (supabaseClient) {
         try {
-            let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-            if (sessionError) throw sessionError;
-            if (!sessionData.session) {
-                const signed = await supabaseClient.auth.signInAnonymously();
-                if (signed.error) throw signed.error;
-                sessionData = { session: signed.data.session };
-            }
-            window.authUserId = sessionData.session?.user?.id || null;
+            const authTask = (async () => {
+                let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+                if (sessionError) throw sessionError;
+                if (!sessionData.session) {
+                    const signed = await supabaseClient.auth.signInAnonymously();
+                    if (signed.error) throw signed.error;
+                    sessionData = { session: signed.data.session };
+                }
+                return sessionData.session?.user?.id || null;
+            })();
+            const authTimeout = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Supabase Auth timeout')), 5000)
+            );
+            window.authUserId = await Promise.race([authTask, authTimeout]);
             if (!window.authUserId) throw new Error('Supabase Auth user ID is missing');
             console.log('[AUTH] Anonymous session ready:', window.authUserId);
         } catch (authError) {
-            console.error('[AUTH] Anonymous sign-in failed:', authError);
-            showToast('⚠️ Не удалось подключить защищённую онлайн-сессию. Лидерборд временно недоступен.');
+            console.error('[AUTH] Anonymous sign-in failed or timed out:', authError);
+            window.authUserId = null;
+            showToast('⚠️ Онлайн-сессия недоступна. Игра продолжит запуск без части онлайн-функций.');
         }
     }
 
