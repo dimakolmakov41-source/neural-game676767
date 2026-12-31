@@ -174,12 +174,7 @@ body.bg-halloween::after { content: "🕸️"; position: fixed; bottom: 10px; ri
 body.bg-halloween .game-container { border-color: #ff6600; box-shadow: 0 0 30px #ff440088; }
 body.bg-halloween .game-title, body.bg-halloween #gameTitle { color: #ff8800; text-shadow: 0 0 20px #ff4400, 0 0 40px #ff0000, 0 0 60px #ff8800; animation: halloweenTitleShake 2s ease-in-out infinite; }
 @keyframes halloweenTitleShake { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 25% { transform: translate(-1px, 1px) rotate(-1deg); } 75% { transform: translate(1px, -1px) rotate(1deg); } }
-body.bg-newyear { background: linear-gradient(145deg, #1a2a4a, #4a6a9a) !important; position: relative; }
-body.bg-newyear::before { content: "❄️"; position: fixed; top: 10px; left: 10px; font-size: 40px; opacity: 0.4; pointer-events: none; animation: snowFall 8s linear infinite; }
-body.bg-newyear::after { content: "❄️"; position: fixed; top: 10px; right: 10px; font-size: 40px; opacity: 0.4; pointer-events: none; animation: snowFall 10s linear infinite; }
 @keyframes snowFall { 0% { transform: translateY(0) rotate(0deg); opacity: 0.4; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
-body.bg-newyear .game-container { border-color: #88ccff; box-shadow: 0 0 30px #88ccff88; }
-.brain.newyear-brain { background: radial-gradient(circle at 30% 30%, #aaddff, #3366aa); border-color: #ffffff; }
 .brain .santa-hat { position: absolute; top: -35px; left: 50%; transform: translateX(-50%); font-size: 55px; z-index: 3; pointer-events: none; filter: drop-shadow(0 0 10px #ff0000); }
 .brain.birthday-brain { background: radial-gradient(circle at 30% 30%, #ffd966, #ff8800); border-color: #fff; }
 .brain .party-hat { position: absolute; top: -50px; right: -10px; font-size: 60px; z-index: 5; display: none; pointer-events: none; filter: drop-shadow(0 0 10px #ffd700); animation: hatWiggle 1.5s ease-in-out infinite; }
