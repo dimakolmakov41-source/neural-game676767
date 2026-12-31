@@ -53,14 +53,6 @@
         <div class="loading-brand">Dima Studio</div>
         <div class="loading-sub">V 7.0.1</div>
     </div>
-    <script>
-      // Emergency watchdog: if the module script or a startup dependency fails,
-      // never leave the player trapped behind the loading overlay.
-      window.setTimeout(function () {
-        var screen = document.getElementById('loadingScreen');
-        if (screen) screen.classList.add('hidden');
-      }, 15000);
-    </script>
 
     <div id="globalTicker" class="top-ticker hidden">
         <span id="tickerText"></span>
@@ -599,6 +591,6 @@
         </div>
     </div>
 
-    <script type="module" src="script.js?v=offline-boot-fix-20261231"></script>
+    <script type="module" src="script.js?v=7.0.1-dc-shop"></script>
 </body>
 </html>

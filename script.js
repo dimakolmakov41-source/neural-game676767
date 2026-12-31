@@ -1,4 +1,4 @@
-let createClient = null;
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
 const GAME_VERSION = "7.0.1";
@@ -98,54 +98,25 @@ function cycleGameStyle() {
 function applyButtonColor(color) { document.body.classList.remove('btn-blue', 'btn-green', 'btn-red', 'btn-purple', 'btn-gold', 'btn-cyan', 'btn-pink'); if (color && color !== 'blue') document.body.classList.add('btn-' + color); localStorage.setItem('btnColor', color || 'blue'); document.querySelectorAll('.color-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.color === (color || 'blue'))); }
 
 // ===== ОСНОВНАЯ ЛОГИКА =====
-document.addEventListener('DOMContentLoaded', async () => {
-    // Bind the primary menu controls before any network request or async startup.
-    // These controls must remain usable even if Supabase/CDN initialization stalls.
-    document.getElementById('playBtn')?.addEventListener('click', () => {
-        if (!localStorage.getItem('tutorialDone')) { showTutorial(); return; }
-        goToGame();
-    });
-    document.getElementById('settingsBtn')?.addEventListener('click', () => {
-        document.getElementById('settingsModal')?.classList.add('show');
-    });
-    // Load Supabase as an optional dependency. A CDN failure must not prevent
-    // the local game UI and its button handlers from starting.
-    try {
-        const supabaseModule = await Promise.race([
-            import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase CDN import timeout')), 4000))
-        ]);
-        createClient = supabaseModule.createClient;
-    } catch (dependencyError) {
-        console.error('[BOOT] Supabase library unavailable; starting offline:', dependencyError);
-        supabaseClient = null;
-    }
+window.addEventListener('load', async () => {
     try { supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) { console.log('Ошибка Supabase:', e); }
     // Anonymous Supabase Auth gives this browser a server-verified identity for protected writes.
     window.authUserId = null;
     if (supabaseClient) {
         try {
-            // Auth must never block the game boot screen indefinitely.
-            const authTask = (async () => {
-                let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-                if (sessionError) throw sessionError;
-                if (!sessionData.session) {
-                    const signed = await supabaseClient.auth.signInAnonymously();
-                    if (signed.error) throw signed.error;
-                    sessionData = { session: signed.data.session };
-                }
-                return sessionData.session?.user?.id || null;
-            })();
-            const authTimeout = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error('Supabase Auth timeout after 5 seconds')), 5000)
-            );
-            window.authUserId = await Promise.race([authTask, authTimeout]);
+            let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) throw sessionError;
+            if (!sessionData.session) {
+                const signed = await supabaseClient.auth.signInAnonymously();
+                if (signed.error) throw signed.error;
+                sessionData = { session: signed.data.session };
+            }
+            window.authUserId = sessionData.session?.user?.id || null;
             if (!window.authUserId) throw new Error('Supabase Auth user ID is missing');
             console.log('[AUTH] Anonymous session ready:', window.authUserId);
         } catch (authError) {
-            console.error('[AUTH] Anonymous sign-in failed or timed out:', authError);
-            window.authUserId = null;
-            showToast('⚠️ Онлайн-сессия не подключилась. Игра продолжит запуск, некоторые онлайн-функции могут быть недоступны.');
+            console.error('[AUTH] Anonymous sign-in failed:', authError);
+            showToast('⚠️ Не удалось подключить защищённую онлайн-сессию. Лидерборд временно недоступен.');
         }
     }
 
@@ -2088,6 +2059,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('tutorialYes')?.addEventListener('click', () => { tutorialStep1.classList.add('hidden'); tutorialStep2.classList.remove('hidden'); });
     document.getElementById('tutorialNo')?.addEventListener('click', () => { localStorage.setItem('tutorialDone', 'true'); tutorialOverlay?.classList.remove('show'); goToGame(); });
     document.getElementById('tutorialOk')?.addEventListener('click', () => { localStorage.setItem('tutorialDone', 'true'); tutorialOverlay?.classList.remove('show'); goToGame(); });
+    document.getElementById('playBtn')?.addEventListener('click', () => { if (!localStorage.getItem('tutorialDone')) { showTutorial(); return; } goToGame(); });
     document.getElementById('prestigeBtn')?.addEventListener('click', () => { updatePrestigeDisplay(); document.getElementById('prestigeModal')?.classList.add('show'); });
     document.getElementById('neuralCoreBtn')?.addEventListener('click', openNeuralCore);
     document.getElementById('closeNeuralCoreBtn')?.addEventListener('click', () => document.getElementById('neuralCoreModal')?.classList.remove('show'));
@@ -2212,6 +2184,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('achBtn')?.addEventListener('click', () => { renderAchievements(); document.getElementById('achOverlay')?.classList.add('show'); });
     document.getElementById('achCloseBtn')?.addEventListener('click', () => document.getElementById('achOverlay')?.classList.remove('show'));
     document.getElementById('factCloseBtn')?.addEventListener('click', () => document.getElementById('factOverlay')?.classList.remove('show'));
+    document.getElementById('settingsBtn')?.addEventListener('click', () => document.getElementById('settingsModal').classList.add('show'));
     applyGameStyle(localStorage.getItem('gameVisualStyle') || 'normal', false);
     document.getElementById('closeSettings')?.addEventListener('click', () => document.getElementById('settingsModal').classList.remove('show'));
     document.getElementById('resetGameBtn')?.addEventListener('click', () => { if (confirm("Сбросить всё? / Reset all?")) { localStorage.clear(); location.reload(); } });
