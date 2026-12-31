@@ -279,7 +279,7 @@ window.addEventListener('load', async () => {
 
             const { data: adminData, error: adminError } = await supabaseClient
                 .from('admin_settings')
-                .select('*')
+                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url')
                 .eq('id', 1)
                 .maybeSingle();
             if (adminError) {
