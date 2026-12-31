@@ -104,19 +104,27 @@ window.addEventListener('load', async () => {
     window.authUserId = null;
     if (supabaseClient) {
         try {
-            let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-            if (sessionError) throw sessionError;
-            if (!sessionData.session) {
-                const signed = await supabaseClient.auth.signInAnonymously();
-                if (signed.error) throw signed.error;
-                sessionData = { session: signed.data.session };
-            }
-            window.authUserId = sessionData.session?.user?.id || null;
+            // Auth must never block the game boot screen indefinitely.
+            const authTask = (async () => {
+                let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+                if (sessionError) throw sessionError;
+                if (!sessionData.session) {
+                    const signed = await supabaseClient.auth.signInAnonymously();
+                    if (signed.error) throw signed.error;
+                    sessionData = { session: signed.data.session };
+                }
+                return sessionData.session?.user?.id || null;
+            })();
+            const authTimeout = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Supabase Auth timeout after 5 seconds')), 5000)
+            );
+            window.authUserId = await Promise.race([authTask, authTimeout]);
             if (!window.authUserId) throw new Error('Supabase Auth user ID is missing');
             console.log('[AUTH] Anonymous session ready:', window.authUserId);
         } catch (authError) {
-            console.error('[AUTH] Anonymous sign-in failed:', authError);
-            showToast('⚠️ Не удалось подключить защищённую онлайн-сессию. Лидерборд временно недоступен.');
+            console.error('[AUTH] Anonymous sign-in failed or timed out:', authError);
+            window.authUserId = null;
+            showToast('⚠️ Онлайн-сессия не подключилась. Игра продолжит запуск, некоторые онлайн-функции могут быть недоступны.');
         }
     }
 
