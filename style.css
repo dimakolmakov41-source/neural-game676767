@@ -1506,3 +1506,39 @@ body.bg-hacker .corner-chat-btn {
 }
 .feature-launch-row > #shopOrbBtn:active,
 .feature-launch-row > #chatBtn:active { filter: brightness(1.15) !important; transform: scale(.98) !important; }
+
+
+/* Winter mode: recolor the game's main navigation and action buttons. */
+body.bg-snow-game .feature-launch-btn,
+body.bg-snow-game .roulette-btn,
+body.bg-snow-game .achievements-btn,
+body.bg-snow-game .leaderboard-btn,
+body.bg-snow-game .boost-btn,
+body.bg-snow-game .autoclicker-btn,
+body.bg-snow-game .shop-orb-btn,
+body.bg-snow-game .corner-chat-btn,
+body.bg-snow-game #menuBtn,
+body.bg-snow-game .menu-btn {
+  background: linear-gradient(135deg, #b9eaff 0%, #72bce9 52%, #438fc9 100%) !important;
+  border: 2px solid #e8f8ff !important;
+  color: #103653 !important;
+  text-shadow: 0 1px 1px rgba(255,255,255,.55) !important;
+  box-shadow: 0 3px 12px rgba(35, 115, 170, .24), inset 0 1px 0 rgba(255,255,255,.65) !important;
+}
+body.bg-snow-game .feature-launch-btn:active,
+body.bg-snow-game .roulette-btn:active,
+body.bg-snow-game .achievements-btn:active,
+body.bg-snow-game .leaderboard-btn:active,
+body.bg-snow-game .boost-btn:active,
+body.bg-snow-game .autoclicker-btn:active,
+body.bg-snow-game .shop-orb-btn:active,
+body.bg-snow-game .corner-chat-btn:active,
+body.bg-snow-game #menuBtn:active,
+body.bg-snow-game .menu-btn:active {
+  filter: brightness(.96) !important;
+}
+body.bg-snow-game .roulette-btn:hover,
+body.bg-snow-game .achievements-btn:hover,
+body.bg-snow-game .leaderboard-btn:hover {
+  box-shadow: 0 0 16px rgba(115, 202, 255, .48) !important;
+}
