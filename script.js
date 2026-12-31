@@ -98,7 +98,7 @@ function cycleGameStyle() {
 function applyButtonColor(color) { document.body.classList.remove('btn-blue', 'btn-green', 'btn-red', 'btn-purple', 'btn-gold', 'btn-cyan', 'btn-pink'); if (color && color !== 'blue') document.body.classList.add('btn-' + color); localStorage.setItem('btnColor', color || 'blue'); document.querySelectorAll('.color-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.color === (color || 'blue'))); }
 
 // ===== ОСНОВНАЯ ЛОГИКА =====
-window.addEventListener('load', async () => {
+document.addEventListener('DOMContentLoaded', async () => {
     try { supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) { console.log('Ошибка Supabase:', e); }
     // Anonymous Supabase Auth gives this browser a server-verified identity for protected writes.
     window.authUserId = null;
