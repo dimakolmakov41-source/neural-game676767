@@ -1944,7 +1944,7 @@ window.addEventListener('load', async () => {
     });
 
     document.getElementById('testButton')?.addEventListener('click', () => {
-        showToast('✅ тест кнопка работает');
+        showToast('не обращайте внимания на кнопку');
     });
 
 
