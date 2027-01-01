@@ -14,6 +14,7 @@ let globalEventMultiplier = 1, saleData = { active: false, discount_percent: 0 }
 
 let globalBoost = { active: false, type: 'points', multiplier: 1, text: '' };
 let snowGameEnabled = false;
+let anniversaryEnabled = localStorage.getItem('anniversaryEventEnabled') === 'true';
 
 let currentLang = 'ru';
 try { currentLang = localStorage.getItem('gameLang') || 'ru'; }
@@ -61,15 +62,16 @@ try { localStorage.setItem('gameVersion', GAME_VERSION); } catch (e) { console.w
 
 function isHalloween() { if (customTheme === 'halloween') return true; if (customTheme !== 'normal' && customTheme !== '') return false; const n = new Date(); return n.getMonth() === 9 && n.getDate() >= 5 && n.getDate() <= 31; }
 function isHackerMode() { const n = Date.now(); return n >= new Date(2026, 8, 29).getTime() && n <= new Date(2026, 9, 5).getTime(); }
-function isBirthday() { const n = new Date(); return n.getMonth() === 2 && n.getDate() === 17; }
+function isBirthday() { return anniversaryEnabled; }
 function isMarch8() { const n = new Date(); return n.getMonth() === 2 && n.getDate() === 8; }
 
 function applyTheme() {
     const body = document.body; const brain = document.getElementById('clickableObject'); const brainEmoji = document.getElementById('brainEmoji'); const starLabel = document.getElementById('starLabel'); const sleepMsg = document.getElementById('sleepMsg'); const reloadTimer = document.getElementById('reloadTimer'); const title = document.getElementById('gameTitle'); const partyHat = document.getElementById('partyHat'); const flowerDecor = document.getElementById('flowerDecor'); const brainSpeech = document.getElementById('brainSpeech');
     body.classList.remove('bg-halloween', 'bg-newyear', 'bg-hacker', 'bg-birthday', 'bg-march8', 'bg-snow-game'); body.classList.remove('bg-early-autumn', 'bg-golden', 'bg-rainy', 'bg-late', 'bg-forest', 'bg-park', 'bg-mountains', 'bg-village'); if (brain) brain.classList.remove('halloween-brain', 'newyear-brain', 'birthday-brain', 'march8-brain', 'snow-game-brain');
-    const oldHat = brain ? brain.querySelector('.santa-hat, .snow-game-hat') : null; if (oldHat) oldHat.remove(); if (partyHat) partyHat.style.display = 'none'; if (flowerDecor) flowerDecor.style.display = 'none'; if (brainSpeech) brainSpeech.style.display = 'none';
+    const oldHat = brain ? brain.querySelector('.santa-hat, .snow-game-hat, .anniversary-brain-hat') : null; if (oldHat) oldHat.remove();
+    document.getElementById('anniversaryCakeLayer')?.remove(); if (partyHat) partyHat.style.display = 'none'; if (flowerDecor) flowerDecor.style.display = 'none'; if (brainSpeech) brainSpeech.style.display = 'none';
     if (snowGameEnabled) { body.classList.add('bg-snow-game'); if (brain) { brain.classList.add('snow-game-brain'); const hat = document.createElement('img'); hat.className = 'snow-game-hat'; hat.src = './assets/brainornament/newyarsbrainhat.png'; hat.alt = ''; hat.draggable = false; if (brainEmoji) brainEmoji.appendChild(hat); } if (starLabel) starLabel.innerHTML = '❄️ <span id="stars">' + (window.__stars || 0) + '</span>'; }
-    else if (isBirthday()) { body.classList.add('bg-birthday'); if (brain) brain.classList.add('birthday-brain'); if (partyHat) partyHat.style.display = 'block'; if (starLabel) starLabel.innerHTML = '⭐ <span id="stars">' + (window.__stars || 0) + '</span>'; }
+    else if (isBirthday()) { body.classList.add('bg-birthday'); if (brain) brain.classList.add('birthday-brain'); if (brainEmoji) { const hat = document.createElement('img'); hat.className = 'anniversary-brain-hat'; hat.src = './assets/brainornament/brainhat.png'; hat.alt = ''; hat.draggable = false; brainEmoji.appendChild(hat); } const cakeLayer = document.createElement('div'); cakeLayer.id = 'anniversaryCakeLayer'; cakeLayer.setAttribute('aria-hidden', 'true'); cakeLayer.innerHTML = Array.from({length: 14}, (_, i) => `<span style="--i:${i};--x:${(i*37)%100};--delay:${(i%7)*-1.7}s;--duration:${8+(i%5)*2}s">🎂</span>`).join(''); body.appendChild(cakeLayer); if (partyHat) partyHat.style.display = 'none'; if (starLabel) starLabel.innerHTML = '⭐ <span id="stars">' + (window.__stars || 0) + '</span>'; }
     else if (isMarch8()) { body.classList.add('bg-march8'); if (brain) brain.classList.add('march8-brain'); if (flowerDecor) flowerDecor.style.display = 'block'; if (brainSpeech) brainSpeech.style.display = 'block'; if (starLabel) starLabel.innerHTML = '⭐ <span id="stars">' + (window.__stars || 0) + '</span>'; }
     else if (isHalloween()) { body.classList.add('bg-halloween'); if (brain) brain.classList.add('halloween-brain'); if (starLabel) starLabel.innerHTML = '🍬 <span id="stars">' + (window.__stars || 0) + '</span>'; }
     else if (isHackerMode()) { body.classList.add('bg-hacker'); if (starLabel) starLabel.innerHTML = '⭐ <span id="stars">' + (window.__stars || 0) + '</span>'; }
@@ -2192,6 +2194,23 @@ window.addEventListener('load', async () => {
     document.getElementById('achCloseBtn')?.addEventListener('click', () => document.getElementById('achOverlay')?.classList.remove('show'));
     document.getElementById('factCloseBtn')?.addEventListener('click', () => document.getElementById('factOverlay')?.classList.remove('show'));
     document.getElementById('settingsBtn')?.addEventListener('click', () => document.getElementById('settingsModal').classList.add('show'));
+    const anniversaryToggleBtn = document.getElementById('anniversaryToggleBtn');
+    function updateAnniversaryToggle() { if (anniversaryToggleBtn) anniversaryToggleBtn.textContent = anniversaryEnabled ? 'ВКЛЮЧЕНО' : 'ВЫКЛЮЧЕНО'; }
+    updateAnniversaryToggle();
+    anniversaryToggleBtn?.addEventListener('click', () => {
+        anniversaryEnabled = !anniversaryEnabled;
+        localStorage.setItem('anniversaryEventEnabled', anniversaryEnabled ? 'true' : 'false');
+        applyTheme();
+        updateAnniversaryToggle();
+        if (anniversaryEnabled && !isBirthdayBoostActive()) {
+            birthdayBoostEndTime = Date.now() + BIRTHDAY_BOOST_DURATION;
+            localStorage.removeItem('birthdayBoostUsed_' + new Date().toDateString());
+            saveGame();
+            updateBoostUI();
+            updateBoostTimersPanel();
+        }
+        showToast(anniversaryEnabled ? '🎂 Юбилейное событие включено!' : '🎂 Юбилейное событие выключено');
+    });
     applyGameStyle(localStorage.getItem('gameVisualStyle') || 'normal', false);
     document.getElementById('closeSettings')?.addEventListener('click', () => document.getElementById('settingsModal').classList.remove('show'));
     document.getElementById('resetGameBtn')?.addEventListener('click', () => { if (confirm("Сбросить всё? / Reset all?")) { localStorage.clear(); location.reload(); } });

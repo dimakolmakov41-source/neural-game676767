@@ -1620,3 +1620,41 @@ body.bg-snow-game .leaderboard-btn:hover {
         left: auto !important;
     }
 }
+
+
+/* Manual first-anniversary event */
+body.bg-birthday {
+    background: linear-gradient(145deg, #ff9acb 0%, #ff4fa3 48%, #e92d83 100%) !important;
+}
+.anniversary-brain-hat {
+    position: absolute;
+    width: 46%;
+    height: auto;
+    left: 50%;
+    top: -19%;
+    transform: translateX(-50%);
+    z-index: 8;
+    pointer-events: none;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 5px #7b164c88);
+}
+#anniversaryCakeLayer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+}
+#anniversaryCakeLayer span {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: -12vh;
+    font-size: clamp(18px, 4vw, 30px);
+    opacity: .88;
+    animation: anniversaryCakeFall var(--duration) linear var(--delay) infinite;
+    filter: drop-shadow(0 2px 3px #8b245544);
+}
+@keyframes anniversaryCakeFall {
+    0% { transform: translate3d(0,-8vh,0) rotate(0deg); }
+    100% { transform: translate3d(5vw,115vh,0) rotate(360deg); }
+}
