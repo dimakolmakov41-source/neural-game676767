@@ -457,14 +457,41 @@ window.addEventListener('load', async () => {
 
     // ОНЛАЙН
     async function updateOnlineStatus() {
-        if (!supabaseClient) return;
+        if (!supabaseClient || !window.authUserId) {
+            console.warn('[ONLINE] Пропущен heartbeat: нет Supabase Auth-сессии.');
+            return;
+        }
         const myName = escapeHTML(localStorage.getItem('gamePlayerName') || 'Аноним');
         try {
-            await supabaseClient.from('online_players').upsert({ player_id: playerId, user_id: window.authUserId, player_name: myName, last_seen: new Date().toISOString() }, { onConflict: 'player_id' });
+            const { error: upsertError } = await supabaseClient
+                .from('online_players')
+                .upsert({
+                    player_id: playerId,
+                    user_id: window.authUserId,
+                    player_name: myName,
+                    last_seen: new Date().toISOString()
+                }, { onConflict: 'player_id' });
+            if (upsertError) {
+                console.error('[ONLINE] Не удалось обновить присутствие:', upsertError.message, upsertError.code);
+                return;
+            }
+
             const thirtySecsAgo = new Date(Date.now() - 30000).toISOString();
-            const { count, error } = await supabaseClient.from('online_players').select('*', { count: 'exact', head: true }).gte('last_seen', thirtySecsAgo);
-            if (!error && count !== null) { const el = document.getElementById('onlinePlayersNum'); if (el) el.innerText = count; }
-        } catch (e) {}
+            const { count, error: countError } = await supabaseClient
+                .from('online_players')
+                .select('*', { count: 'exact', head: true })
+                .gte('last_seen', thirtySecsAgo);
+            if (countError) {
+                console.error('[ONLINE] Не удалось получить число игроков:', countError.message, countError.code);
+                return;
+            }
+            if (count !== null) {
+                const el = document.getElementById('onlinePlayersNum');
+                if (el) el.innerText = count;
+            }
+        } catch (e) {
+            console.error('[ONLINE] Ошибка heartbeat:', e);
+        }
     }
     setTimeout(updateOnlineStatus, 1000); setInterval(updateOnlineStatus, 15000);
 
