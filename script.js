@@ -1,4 +1,4 @@
-let createClient = null;
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
 const GAME_VERSION = "7.0.1";
@@ -99,16 +99,6 @@ function applyButtonColor(color) { document.body.classList.remove('btn-blue', 'b
 
 // ===== ОСНОВНАЯ ЛОГИКА =====
 window.addEventListener('load', async () => {
-    // Optional network dependency: the game module itself must execute even if CDN is unavailable.
-    try {
-        const supabaseModule = await Promise.race([
-            import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase CDN timeout')), 4000))
-        ]);
-        createClient = supabaseModule.createClient;
-    } catch (dependencyError) {
-        console.error('[BOOT] Supabase unavailable; continuing without online services:', dependencyError);
-    }
     try { supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) { console.log('Ошибка Supabase:', e); }
     // Anonymous Supabase Auth gives this browser a server-verified identity for protected writes.
     window.authUserId = null;
@@ -284,7 +274,7 @@ window.addEventListener('load', async () => {
 
 
 
-    try { supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) { console.log('Ошибка Supabase:', e); }
+    // Supabase client is created once, before auth and online startup tasks.
 
     // ===== ПРОВЕРКА СТАТУСА СЕРВЕРА (game_settings) =====
     async function checkServerStatus() {
@@ -298,7 +288,7 @@ window.addEventListener('load', async () => {
 
             const { data: adminData, error: adminError } = await supabaseClient
                 .from('admin_settings')
-                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url')
+                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled')
                 .eq('id', 1)
                 .maybeSingle();
             if (adminError) {
@@ -1036,7 +1026,7 @@ window.addEventListener('load', async () => {
         loadingTipIndex = (loadingTipIndex + 1) % loadingTips.length;
         if (loadingTipElement) loadingTipElement.textContent = loadingTips[loadingTipIndex];
     }, 2800);
-    const preloadTimeout = new Promise(resolve => setTimeout(resolve, 6500));
+    const preloadTimeout = new Promise(resolve => setTimeout(resolve, 2500));
     Promise.race([preloadStartupData(), preloadTimeout]).finally(() => {
         clearInterval(loadingTipTimer);
         document.getElementById('loadingScreen')?.classList.add('hidden');
