@@ -107,7 +107,6 @@
                 <details class="menu-extra-group">
                     <summary>👥 Сообщество и профиль</summary>
                     <div class="menu-buttons-row">
-                        <div class="menu-btn" id="friendsBtn">👥 ДРУЗЬЯ</div>
                         <div class="menu-btn" id="myProfileBtn">👤 МОЙ ПРОФИЛЬ</div>
                     </div>
                     <div class="menu-buttons-row">
@@ -156,8 +155,7 @@
             <div class="roulette-btn" id="rouletteBtn">🎰 РУЛЕТКА — 250⭐</div>
             
             <div class="achievements-btn" id="achBtn" data-i18n="achievements">🏆 ДОСТИЖЕНИЯ</div>
-            <div class="leaderboard-btn" id="leaderboardBtn">🏆 ТОП-100</div>
-            <div class="feature-navigation">
+                    <div class="feature-navigation">
                 <div class="feature-primary-row">
                     <button id="shopOrbBtn" class="feature-launch-btn shop-orb-btn" type="button" aria-label="Открыть магазин нейросетей" data-i18n-aria-label="open_neural_shop" title="Магазин нейросетей" data-i18n-title="neural_shop_title">🧠 МАГАЗИН НЕЙРОСЕТЕЙ</button>
                     <button class="feature-launch-btn" id="evolutionFeatureBtn">🧠 ЭВОЛЮЦИЯ</button>
@@ -292,26 +290,6 @@
         </div>
     </div>
 
-    <div id="friendsModal" class="modal-overlay">
-        <div class="modal-content" style="max-width:420px; max-height:85vh; overflow-y:auto;">
-            <div class="modal-title">👥 ДРУЗЬЯ</div>
-            <div style="font-size:12px;opacity:.8;margin-bottom:8px;">Твой игровой ID — поделись им, чтобы тебя могли найти</div>
-            <div style="display:flex;gap:6px;margin-bottom:12px;">
-                <input id="myFriendId" class="modal-input" readonly style="margin:0;flex:1;font-size:12px;">
-                <button id="copyMyFriendId" class="modal-btn" style="margin:0;padding:8px 10px;">КОПИРОВАТЬ</button>
-            </div>
-            <div style="font-weight:bold;margin:10px 0 5px;">Добавить игрока</div>
-            <input id="friendSearchInput" class="modal-input" maxlength="60" placeholder="Введи игровой ID или точный ник" data-i18n-placeholder="enter_player_id">
-            <button id="sendFriendRequestBtn" class="modal-btn" style="width:100%;">➕ ОТПРАВИТЬ ЗАПРОС</button>
-            <div id="friendStatus" style="font-size:12px;min-height:18px;margin:6px 0;color:#ffd966;"></div>
-            <div style="font-weight:bold;margin:12px 0 6px;">📨 Входящие запросы</div>
-            <div id="incomingFriendsList" style="max-height:140px;overflow-y:auto;text-align:left;">Загрузка...</div>
-            <div style="font-weight:bold;margin:12px 0 6px;">⭐ Мои друзья</div>
-            <div id="myFriendsList" style="max-height:180px;overflow-y:auto;text-align:left;">Загрузка...</div>
-            <button id="closeFriendsBtn" class="modal-btn" style="width:100%;margin-top:12px;">ЗАКРЫТЬ</button>
-        </div>
-    </div>
-
         <div id="profileModal" class="modal-overlay">
         <div class="modal-content" style="max-width:430px;max-height:88vh;overflow-y:auto;">
             <div class="modal-title">👤 ПРОФИЛЬ ИГРОКА</div>
@@ -322,7 +300,6 @@
                 <button id="copyProfileIdBtn" class="modal-btn" type="button" style="margin-top:7px;padding:7px 12px;font-size:12px;">📋 СКОПИРОВАТЬ ID</button>
                 <div id="profileBioView" style="margin:12px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,.07);">Пока нет описания</div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;">
-                    <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,.07);">🧠<div id="profileScoreView" style="font-weight:bold;">0</div><small>Очки</small></div>
                     <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,.07);"><span id="profileOnlineView">⚪</span><div id="profileStatusView" style="font-weight:bold;">Не в сети</div><small>Статус</small></div>
                 </div>
                 <div id="profileJoinedView" style="font-size:11px;opacity:.65;"></div>
@@ -348,17 +325,6 @@
             </div>
             <button id="editProfileBtn" class="modal-btn" style="width:100%;margin-top:10px;display:none;">✏️ РЕДАКТИРОВАТЬ</button>
             <button id="closeProfileBtn" class="modal-btn" style="width:100%;margin-top:8px;">ЗАКРЫТЬ</button>
-        </div>
-    </div>
-
-    <div id="leaderboardModal" class="modal-overlay" style="background: rgba(0,0,0,0.9);">
-        <div class="modal-content" style="border: 3px solid #ffd700; background: #1a1a2e; max-width: 400px; padding: 20px;">
-            <div class="modal-title" style="font-size: 24px; color: #ffd700; text-shadow: 0 0 10px #ffaa00; margin-bottom: 15px;">🏆 ТОП-100 ИГРОКОВ</div>
-            <div id="leaderboardList" style="max-height: 50vh; overflow-y: auto; text-align: left; margin-bottom: 15px; color: white;">
-                <div style="text-align: center; padding: 20px;">Загрузка...</div>
-            </div>
-            <button class="modal-btn" id="submitLeaderboardBtn" style="background: linear-gradient(145deg, #ffd966, #cc8800); color: #1a1a2e; width: 100%; margin-bottom: 10px; font-weight: 900; box-shadow: 0 0 15px rgba(255, 217, 102, 0.5);">🏆 ОБНОВИТЬ МОИ ОЧКИ В ТОП-100</button>
-            <button class="modal-btn" id="closeLeaderboardBtn" style="background: #8c5cd4; width: 100%;">ЗАКРЫТЬ</button>
         </div>
     </div>
 
