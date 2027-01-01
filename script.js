@@ -285,12 +285,9 @@ window.addEventListener('load', async () => {
             const { data, error } = await supabaseClient.from('game_settings').select('*').limit(1).maybeSingle();
             if (error) { console.log('game_settings ошибка:', error.message); return; }
             if (!data) { console.log('game_settings: нет данных в таблице'); return; }
-            const nextSnowGameEnabled = data.snow_game === true;
-            if (snowGameEnabled !== nextSnowGameEnabled) { snowGameEnabled = nextSnowGameEnabled; applyTheme(); }
-
             const { data: adminData, error: adminError } = await supabaseClient
                 .from('admin_settings')
-                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled, anniversary_event')
+                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled, anniversary_event, snow_game')
                 .eq('id', 1)
                 .maybeSingle();
             if (adminError) {
@@ -298,7 +295,11 @@ window.addEventListener('load', async () => {
                 return;
             }
             const nextAnniversaryEnabled = adminData?.anniversary_event === true;
-            if (anniversaryEnabled !== nextAnniversaryEnabled) { anniversaryEnabled = nextAnniversaryEnabled; applyTheme(); }
+            const nextSnowGameEnabled = adminData?.snow_game === true;
+            const themeChanged = anniversaryEnabled !== nextAnniversaryEnabled || snowGameEnabled !== nextSnowGameEnabled;
+            anniversaryEnabled = nextAnniversaryEnabled;
+            snowGameEnabled = nextSnowGameEnabled;
+            if (themeChanged) applyTheme();
             // Онлайн-переключатель отключает только сетевые запросы; локальная игра остаётся доступной.
             const wasOnlineDisabled = window.ONLINE_FEATURES_DISABLED === true;
             window.ONLINE_FEATURES_DISABLED = adminData?.online_features_disabled === true;
