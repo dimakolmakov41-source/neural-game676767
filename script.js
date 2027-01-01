@@ -14,7 +14,7 @@ let globalEventMultiplier = 1, saleData = { active: false, discount_percent: 0 }
 
 let globalBoost = { active: false, type: 'points', multiplier: 1, text: '' };
 let snowGameEnabled = false;
-let anniversaryEnabled = localStorage.getItem('anniversaryEventEnabled') === 'true';
+let anniversaryEnabled = false;
 
 let currentLang = 'ru';
 try { currentLang = localStorage.getItem('gameLang') || 'ru'; }
@@ -290,13 +290,15 @@ window.addEventListener('load', async () => {
 
             const { data: adminData, error: adminError } = await supabaseClient
                 .from('admin_settings')
-                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled')
+                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled, anniversary_event')
                 .eq('id', 1)
                 .maybeSingle();
             if (adminError) {
                 console.warn('[ADMIN SETTINGS] Ошибка загрузки:', adminError.message);
                 return;
             }
+            const nextAnniversaryEnabled = adminData?.anniversary_event === true;
+            if (anniversaryEnabled !== nextAnniversaryEnabled) { anniversaryEnabled = nextAnniversaryEnabled; applyTheme(); }
             // Онлайн-переключатель отключает только сетевые запросы; локальная игра остаётся доступной.
             const wasOnlineDisabled = window.ONLINE_FEATURES_DISABLED === true;
             window.ONLINE_FEATURES_DISABLED = adminData?.online_features_disabled === true;
@@ -2194,23 +2196,7 @@ window.addEventListener('load', async () => {
     document.getElementById('achCloseBtn')?.addEventListener('click', () => document.getElementById('achOverlay')?.classList.remove('show'));
     document.getElementById('factCloseBtn')?.addEventListener('click', () => document.getElementById('factOverlay')?.classList.remove('show'));
     document.getElementById('settingsBtn')?.addEventListener('click', () => document.getElementById('settingsModal').classList.add('show'));
-    const anniversaryToggleBtn = document.getElementById('anniversaryToggleBtn');
-    function updateAnniversaryToggle() { if (anniversaryToggleBtn) anniversaryToggleBtn.textContent = anniversaryEnabled ? 'ВКЛЮЧЕНО' : 'ВЫКЛЮЧЕНО'; }
-    updateAnniversaryToggle();
-    anniversaryToggleBtn?.addEventListener('click', () => {
-        anniversaryEnabled = !anniversaryEnabled;
-        localStorage.setItem('anniversaryEventEnabled', anniversaryEnabled ? 'true' : 'false');
-        applyTheme();
-        updateAnniversaryToggle();
-        if (anniversaryEnabled && !isBirthdayBoostActive()) {
-            birthdayBoostEndTime = Date.now() + BIRTHDAY_BOOST_DURATION;
-            localStorage.removeItem('birthdayBoostUsed_' + new Date().toDateString());
-            saveGame();
-            updateBoostUI();
-            updateBoostTimersPanel();
-        }
-        showToast(anniversaryEnabled ? '🎂 Юбилейное событие включено!' : '🎂 Юбилейное событие выключено');
-    });
+
     applyGameStyle(localStorage.getItem('gameVisualStyle') || 'normal', false);
     document.getElementById('closeSettings')?.addEventListener('click', () => document.getElementById('settingsModal').classList.remove('show'));
     document.getElementById('resetGameBtn')?.addEventListener('click', () => { if (confirm("Сбросить всё? / Reset all?")) { localStorage.clear(); location.reload(); } });
