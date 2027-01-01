@@ -1678,7 +1678,7 @@ window.addEventListener('load', async () => {
     function updateAutoClickerUI() { const btn = document.getElementById('autoclickerBtn'); if (!btn) return; if (autoclickerBought) { btn.innerText = t('autoclicker_active'); btn.classList.add('active'); btn.style.background = 'linear-gradient(145deg, #2e7d32, #1a5a20)'; btn.style.borderColor = '#66cc66'; } else { btn.innerText = t('autoclicker'); btn.classList.remove('active'); btn.style.background = ''; btn.style.borderColor = ''; } }
     function buyAutoclicker() { if (autoclickerBought) { showToast(t('autoclicker_bought')); return; } if (stars < AUTOCLICKER_PRICE) { showToast(t('autoclicker_no_stars')); return; } stars -= AUTOCLICKER_PRICE; autoclickerBought = true; startAutoclicker(); updateAutoClickerUI(); updateUI(); saveGame(); showToast(t('autoclicker_bought')); playBuySound(); }
     function startAutoclicker() { if (autoclickerInterval) clearInterval(autoclickerInterval); if (!autoclickerBought) return; let rate = 10; if (autoclickerRateBonus > 0) rate = autoclickerRateBonus; autoclickerInterval = setInterval(() => { points += getClickPower(); totalClicks++; sessionClicks++; updateUI(); }, 1000 / rate); }
-    setInterval(() => { let passive = 0; helpers.forEach(h => { if(h.bought) passive += (h.power * h.level); }); passive *= getCoreGlobalMultiplier() * (1 + neuralCoreHelperRank * 0.05) * getTechHelperMultiplier() * getLabMultiplier('helpers') * (dcShopOwned.helperCore ? 1.20 : 1); if(passive > 0) { points += passive; updateUI(); } }, 1000);
+    setInterval(() => { let passive = 0; helpers.forEach(h => { if(h.bought) passive += (h.power * h.level); }); passive *= getCoreGlobalMultiplier() * (1 + neuralCoreHelperRank * 0.05) * (1 + coreEnergyResonanceRank * 0.02) * getTechHelperMultiplier() * getLabMultiplier('helpers') * (dcShopOwned.helperCore ? 1.20 : 1); if(passive > 0) { points += passive; updateUI(); } }, 1000);
 
     function canGetDailyGift() { return localStorage.getItem('dailyGiftDate') !== featureToday(); }
     async function claimDailyGift() {
@@ -1715,7 +1715,7 @@ window.addEventListener('load', async () => {
     const CORE_MAX_LEVEL = 50, CORE_MAX_BRANCH_RANK = 20;
     function getCoreLevelCost() { return Math.floor(5000 * Math.pow(1.7, neuralCoreLevel)); }
     function getCoreBranchCost(rank) { return Math.floor(2500 * Math.pow(1.75, rank) * Math.max(1, neuralCoreLevel)); }
-    function getCoreGlobalMultiplier() { return 1 + neuralCoreLevel * 0.02; }
+    function getCoreGlobalMultiplier() { return (1 + neuralCoreLevel * 0.02) * (1 + coreEnergySurgeRank * 0.01); }
     function updateCoreUI() {
         const level = document.getElementById('neuralCoreLevel');
         if (!level) return;
