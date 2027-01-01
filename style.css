@@ -46,11 +46,16 @@ body.bg-hacker #chatMessages::-webkit-scrollbar-thumb { background: #00ff41; }
 .click-particle { position: fixed; width: 10px; height: 10px; background: #ffd966; border-radius: 50%; pointer-events: none; z-index: 2000; box-shadow: 0 0 10px #ffaa00; animation: particleExplode 0.6s ease-out forwards; }
 @keyframes particleExplode { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
 
-.brain.evo-stage-1 { }
+/* Визуальные стадии эволюции мозга: усиливаются постепенно, без изменения игровой экономики. */
+.brain.evo-stage-1 { box-shadow: 0 12px 0 #aa4400, 0 0 16px rgba(80, 190, 255, 0.22) !important; }
 .brain.evo-stage-2 { box-shadow: 0 15px 0 #aa4400, 0 0 30px rgba(255, 215, 0, 0.6), 0 0 50px rgba(255, 215, 0, 0.4) !important; }
-.brain.evo-stage-3 { box-shadow: 0 15px 0 #aa4400, 0 0 40px rgba(255, 140, 0, 0.8), 0 0 80px rgba(255, 140, 0, 0.6) !important; animation-duration: 1.5s; }
-.brain.evo-stage-4 { box-shadow: 0 15px 0 #aa4400, 0 0 50px rgba(255, 50, 0, 0.9), 0 0 100px rgba(255, 50, 0, 0.7) !important; animation-duration: 1.2s; }
+.brain.evo-stage-2 .skin-emoji { filter: drop-shadow(0 0 7px rgba(255, 215, 0, 0.8)); }
+.brain.evo-stage-3 { box-shadow: 0 15px 0 #aa4400, 0 0 40px rgba(0, 220, 255, 0.8), 0 0 80px rgba(0, 150, 255, 0.55) !important; animation-duration: 1.5s; }
+.brain.evo-stage-3 .skin-emoji { filter: drop-shadow(0 0 10px rgba(0, 220, 255, 0.95)); transform: scale(1.035); }
+.brain.evo-stage-4 { box-shadow: 0 15px 0 #aa4400, 0 0 50px rgba(150, 70, 255, 0.9), 0 0 100px rgba(200, 50, 255, 0.7) !important; animation-duration: 1.2s; border-color: #c98bff !important; }
+.brain.evo-stage-4 .skin-emoji { filter: drop-shadow(0 0 13px rgba(190, 90, 255, 1)); transform: scale(1.07); }
 .brain.evo-stage-5 { box-shadow: 0 15px 0 #aa4400, 0 0 60px rgba(200, 0, 255, 1), 0 0 120px rgba(200, 0, 255, 0.8) !important; border-color: #ffd700 !important; animation-duration: 0.8s; }
+.brain.evo-stage-5 .skin-emoji { filter: drop-shadow(0 0 16px gold) drop-shadow(0 0 24px #c000ff); transform: scale(1.1); }
 .brain.evo-stage-5::after { content: "👑"; position: absolute; top: -55px; left: 50%; transform: translateX(-50%); font-size: 50px; filter: drop-shadow(0 0 15px gold); animation: crownFloat 2s ease-in-out infinite; pointer-events: none; z-index: 10; }
 @keyframes crownFloat { 0%, 100% { transform: translateX(-50%) translateY(0) rotate(-10deg); } 50% { transform: translateX(-50%) translateY(-10px) rotate(10deg); } }
 
