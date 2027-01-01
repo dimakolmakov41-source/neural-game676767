@@ -1681,3 +1681,50 @@ body.bg-birthday {
     0% { transform: translate3d(0,-8vh,0) rotate(0deg); }
     100% { transform: translate3d(5vw,115vh,0) rotate(360deg); }
 }
+
+
+/* Новый вид мозга: без оранжевого круга, глаза расположены на эмодзи. */
+.brain {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+.brain .skin-emoji {
+    position: relative;
+    display: inline-block;
+    line-height: 1;
+    -webkit-text-stroke: 2px #000;
+    paint-order: stroke fill;
+    text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+}
+.brain .eyes {
+    position: absolute;
+    left: 50%;
+    top: 53%;
+    width: 1.18em;
+    padding: 0 !important;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 4;
+}
+.brain .eye {
+    width: 0.25em;
+    height: 0.25em;
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #000;
+}
+.brain .pupil {
+    width: 0.12em;
+    height: 0.12em;
+    background: #000;
+}
+.brain.evo-stage-1,
+.brain.evo-stage-2,
+.brain.evo-stage-3,
+.brain.evo-stage-4,
+.brain.evo-stage-5 {
+    box-shadow: none !important;
+}
