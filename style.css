@@ -1700,14 +1700,16 @@ body.bg-birthday {
 .brain .eyes {
     position: absolute;
     left: 50%;
-    top: 53%;
-    width: 1.18em;
+    top: 58%;
+    width: 0.76em;
     padding: 0 !important;
+    margin: 0;
     transform: translate(-50%, -50%);
     display: flex;
     justify-content: space-between;
     align-items: center;
     z-index: 4;
+    pointer-events: none;
 }
 .brain .eye {
     width: 0.25em;
