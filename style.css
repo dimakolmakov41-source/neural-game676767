@@ -1742,3 +1742,6 @@ body.bg-birthday {
     cursor: pointer;
     touch-action: manipulation;
 }
+
+
+.core-energy-section{margin-top:18px;padding-top:14px;border-top:1px solid rgba(120,180,255,.28)}.core-energy-balance{padding:10px;margin:8px 0;border-radius:10px;background:rgba(40,120,190,.14);text-align:center}.core-energy-balance strong{color:#63d9ff}.core-energy-hint{font-size:12px;opacity:.78;text-align:center;margin:6px 0 12px}.core-energy-section .core-branch-card{margin:8px 0}
