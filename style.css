@@ -56,8 +56,26 @@ body.bg-hacker #chatMessages::-webkit-scrollbar-thumb { background: #00ff41; }
 .brain.evo-stage-4 .skin-emoji { filter: drop-shadow(0 0 13px rgba(190, 90, 255, 1)); transform: scale(1.07); }
 .brain.evo-stage-5 { box-shadow: 0 15px 0 #aa4400, 0 0 60px rgba(200, 0, 255, 1), 0 0 120px rgba(200, 0, 255, 0.8) !important; border-color: #ffd700 !important; animation-duration: 0.8s; }
 .brain.evo-stage-5 .skin-emoji { filter: drop-shadow(0 0 16px gold) drop-shadow(0 0 24px #c000ff); transform: scale(1.1); }
-.brain.evo-stage-5::after { content: "👑"; position: absolute; top: -55px; left: 50%; transform: translateX(-50%); font-size: 50px; filter: drop-shadow(0 0 15px gold); animation: crownFloat 2s ease-in-out infinite; pointer-events: none; z-index: 10; }
-@keyframes crownFloat { 0%, 100% { transform: translateX(-50%) translateY(0) rotate(-10deg); } 50% { transform: translateX(-50%) translateY(-10px) rotate(10deg); } }
+/* Корона находится на самом значке мозга, а не плавает над круглой кнопкой. */
+.brain.evo-stage-5::after { content: none !important; }
+.brain.evo-stage-5 .skin-emoji { position: relative; }
+.brain.evo-stage-5 .skin-emoji::after {
+    content: "👑";
+    position: absolute;
+    left: 50%;
+    top: -0.48em;
+    transform: translateX(-50%) rotate(-7deg);
+    font-size: 0.72em;
+    line-height: 1;
+    filter: drop-shadow(0 2px 5px rgba(255, 190, 0, .95));
+    pointer-events: none;
+    z-index: 12;
+    animation: crownOnBrain 2.2s ease-in-out infinite;
+}
+@keyframes crownOnBrain {
+    0%, 100% { transform: translateX(-50%) rotate(-7deg); }
+    50% { transform: translateX(-50%) translateY(-2px) rotate(7deg); }
+}
 
 
 .tourney-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 10px; }
