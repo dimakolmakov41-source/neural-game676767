@@ -501,7 +501,7 @@ window.addEventListener('load', async () => {
     setTimeout(updateOnlineStatus, 1000); setInterval(updateOnlineStatus, 15000);
 
     // ЧАТ С РЕАКЦИЯМИ
-    const startupCache = { chat: null, tourney: null, leaderboard: null, friends: null };
+    const startupCache = { chat: null, tourney: null, profile: null };
     async function loadChatMessages() {
         if (!supabaseClient) return;
         const list = document.getElementById('chatMessages');
@@ -684,189 +684,6 @@ window.addEventListener('load', async () => {
     document.getElementById('tourneyAcceptBtn')?.addEventListener('click', () => { if (currentDuelId) supabaseClient.from('duels').update({ status: 'accepted' }).eq('id', currentDuelId).then(); });
     document.getElementById('tourneyDeclineBtn')?.addEventListener('click', () => { if (currentDuelId) supabaseClient.from('duels').update({ status: 'declined' }).eq('id', currentDuelId).then(); closeTourney(); });
 
-    // ЛИДЕРБОРД
-    async function syncLeaderboard() {
-        if (!supabaseClient || !window.authUserId) {
-            console.error('[LEADERBOARD] Protected Supabase Auth session is unavailable');
-            return false;
-        }
-        const name = localStorage.getItem('gamePlayerName') || 'Аноним';
-        const score = Math.max(0, Math.floor(Number(points) || 0));
-        try {
-            const { data, error } = await supabaseClient
-                .from('leaderboard')
-                .upsert({
-                    player_id: window.authUserId,
-                    user_id: window.authUserId,
-                    player_name: name,
-                    score: String(score), // Send as text so very large values don't get parsed as bigint JSON integers.
-                    updated_at: new Date().toISOString()
-                }, { onConflict: 'player_id' })
-                .select('player_id, player_name, score')
-                .single();
-            if (error) {
-                console.error('[LEADERBOARD] Upsert failed:', error);
-                showToast('❌ Лидерборд: ' + (error.message || 'ошибка записи'));
-                return false;
-            }
-            console.log('[LEADERBOARD] Score saved:', data);
-            return true;
-        } catch (e) {
-            console.error('[LEADERBOARD] Unexpected sync error:', e);
-            showToast('❌ Лидерборд: ' + (e.message || 'ошибка соединения'));
-            return false;
-        }
-    }
-    async function showLeaderboard() {
-        const modal = document.getElementById('leaderboardModal'), list = document.getElementById('leaderboardList');
-        modal.classList.add('show'); list.innerHTML = t('duel_loading');
-        if (!supabaseClient) return;
-        const cachedLeaderboard = startupCache.leaderboard && Date.now() - startupCache.leaderboard.time < 30000 ? startupCache.leaderboard : null;
-        startupCache.leaderboard = null;
-        const { data, error } = cachedLeaderboard ? { data: cachedLeaderboard.data, error: null } : await supabaseClient.from('leaderboard').select('player_id, player_name, score, updated_at').order('score', { ascending: false }).limit(100);
-        if (error || !data) { list.innerHTML = 'Ошибка загрузки'; return; }
-        list.innerHTML = data.map((p, i) => `<div style="display:flex; justify-content:space-between; padding:10px 5px; border-bottom:1px solid #333; font-weight:bold; font-size:15px;"><span>${i+1}. ${escapeHTML(p.player_name)}</span> <span style="color:#ffd966;">🧠 ${formatNumber(p.score)}</span></div>`).join('');
-    }
-
-    // ===== СИСТЕМА ДРУЗЕЙ (игровые ID, без регистрации аккаунта) =====
-    const friendsModal = document.getElementById('friendsModal');
-    const friendsStatus = document.getElementById('friendStatus');
-    const getMyFriendName = () => String(localStorage.getItem('gamePlayerName') || ('Игрок-' + String(playerId).slice(-4))).slice(0, 24);
-    const setFriendStatus = (message, bad = false) => {
-        if (friendsStatus) { friendsStatus.textContent = message; friendsStatus.style.color = bad ? '#ff7777' : '#ffd966'; }
-    };
-    async function ensureMyFriendProfile() {
-        const { error } = await supabaseClient.from('player_profiles').upsert({
-            player_id: playerId, user_id: window.authUserId, player_name: getMyFriendName()
-        }, { onConflict: 'player_id' });
-        if (error) throw error;
-    }
-    let onlineFriendIds = new Set();
-    function renderFriendRows(container, rows, mode) {
-        if (!container) return;
-        if (!rows.length) { container.textContent = mode === 'incoming' ? t('no_requests') : t('no_friends'); return; }
-        container.innerHTML = rows.map(row => {
-            const incoming = mode === 'incoming';
-            const name = incoming ? row.player_name : row.friend_name;
-            const id = incoming ? row.player_id : row.friend_id;
-            const action = incoming
-                ? '<button class="modal-btn friend-accept" data-id="' + Number(row.id) + '" style="margin:0;padding:5px 8px;background:#287b39;">Принять</button>'
-                : '<button class="modal-btn friend-remove" data-id="' + Number(row.id) + '" style="margin:0;padding:5px 8px;background:#8b3030;">Удалить</button>';
-            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px solid #444;">' +
-                '<div style="min-width:0;overflow-wrap:anywhere;"><button type="button" class="friend-profile" data-profile-id="' + escapeHTML(id || '') + '" style="border:0;background:none;color:inherit;padding:0;text-align:left;font-weight:bold;text-decoration:underline;cursor:pointer;">' + escapeHTML(name || 'Игрок') + '</button><div style="font-size:10px;opacity:.7;">' + escapeHTML(id || '') + '</div></div>' + action + '</div>';
-        }).join('');
-    }
-    async function loadFriends() {
-        const incomingEl = document.getElementById('incomingFriendsList');
-        const friendsEl = document.getElementById('myFriendsList');
-        if (!supabaseClient) { setFriendStatus('Для друзей необходимо подключение к интернету.', true); return; }
-        if (incomingEl) incomingEl.textContent = t('duel_loading');
-        if (friendsEl) friendsEl.textContent = t('duel_loading');
-        try {
-            await ensureMyFriendProfile();
-            const cachedFriends = startupCache.friends && Date.now() - startupCache.friends.time < 30000 ? startupCache.friends : null;
-            startupCache.friends = null;
-            const onlineRows = cachedFriends?.onlineRows ?? (await supabaseClient.from('online_players').select('player_id,last_seen').gte('last_seen', new Date(Date.now() - 30000).toISOString())).data;
-            onlineFriendIds = new Set((onlineRows || []).map(p => p.player_id));
-            const friendResults = cachedFriends?.results || await Promise.all([
-                supabaseClient.from('friends').select('*').eq('friend_id', playerId).eq('status', 'pending').order('created_at', { ascending: false }),
-                supabaseClient.from('friends').select('*').eq('player_id', playerId).eq('status', 'pending').order('created_at', { ascending: false }),
-                supabaseClient.from('friends').select('*').eq('player_id', playerId).eq('status', 'accepted'),
-                supabaseClient.from('friends').select('*').eq('friend_id', playerId).eq('status', 'accepted')
-            ]);
-            const [{ data: incoming, error: incomingError }, { data: sent, error: sentError }, { data: acceptedA, error: acceptedAError }, { data: acceptedB, error: acceptedBError }] = friendResults;
-            const err = incomingError || sentError || acceptedAError || acceptedBError;
-            if (err) throw err;
-            renderFriendRows(incomingEl, incoming || [], 'incoming');
-            const accepted = [...(acceptedA || []), ...(acceptedB || []).map(r => ({
-                ...r, player_id: r.friend_id, friend_id: r.player_id,
-                player_name: r.friend_name, friend_name: r.player_name
-            }))];
-            renderFriendRows(friendsEl, accepted, 'friends');
-            if (sent?.length) setFriendStatus('Отправленных запросов: ' + sent.length);
-            else setFriendStatus('Можно добавить игрока по игровому ID или точному нику.');
-        } catch (error) {
-            console.error('Friends load error:', error);
-            if (incomingEl) incomingEl.textContent = 'Не удалось загрузить запросы.';
-            if (friendsEl) friendsEl.textContent = 'Не удалось загрузить друзей.';
-            setFriendStatus('Ошибка загрузки друзей: ' + (error.message || 'проверь Supabase'), true);
-        }
-    }
-    async function sendFriendRequest() {
-        const input = document.getElementById('friendSearchInput');
-        const query = String(input?.value || '').trim().slice(0, 60);
-        if (!query) { setFriendStatus('Введи игровой ID или ник.', true); return; }
-        if (!supabaseClient) { setFriendStatus(t('no_internet'), true); return; }
-        try {
-            await ensureMyFriendProfile();
-            let target = null;
-            const byId = await supabaseClient.from('player_profiles').select('player_id,player_name').eq('player_id', query).maybeSingle();
-            if (byId.error) throw byId.error;
-            target = byId.data;
-            if (!target) {
-                const byName = await supabaseClient.from('player_profiles').select('player_id,player_name').ilike('player_name', query).limit(2);
-                if (byName.error) throw byName.error;
-                if (byName.data?.length > 1) { setFriendStatus(t('multiple_players'), true); return; }
-                target = byName.data?.[0] || null;
-            }
-            if (!target) { setFriendStatus('Игрок не найден. Попроси его сначала сохранить ник в настройках.', true); return; }
-            if (target.player_id === playerId) { setFriendStatus('Нельзя добавить самого себя 🙂', true); return; }
-            const { data: existing, error: existingError } = await supabaseClient.from('friends').select('*')
-                .or('and(player_id.eq.' + playerId + ',friend_id.eq.' + target.player_id + '),and(player_id.eq.' + target.player_id + ',friend_id.eq.' + playerId + ')').limit(1);
-            if (existingError) throw existingError;
-            if (existing?.length) { setFriendStatus(existing[0].status === 'accepted' ? 'Вы уже друзья.' : 'Запрос уже существует.', true); return; }
-            const { error } = await supabaseClient.from('friends').insert({
-                player_id: playerId, friend_id: target.player_id, user_id: window.authUserId,
-                player_name: getMyFriendName(), friend_name: target.player_name, status: 'pending'
-            });
-            if (error) throw error;
-            if (input) input.value = '';
-            setFriendStatus('✅ Запрос отправлен игроку ' + target.player_name);
-            await loadFriends();
-        } catch (error) {
-            console.error('Friend request error:', error);
-            setFriendStatus('Не удалось отправить запрос: ' + (error.message || 'ошибка Supabase'), true);
-        }
-    }
-    async function handleFriendAction(id, accept) {
-        try {
-            const query = supabaseClient.from('friends').update({ status: accept ? 'accepted' : 'pending' }).eq('id', id);
-            const { error } = accept
-                ? await query.eq('friend_id', playerId).eq('status', 'pending')
-                : await supabaseClient.from('friends').delete().eq('id', id).or('player_id.eq.' + playerId + ',friend_id.eq.' + playerId);
-            if (error) throw error;
-            if (!accept) setFriendStatus('Друг удалён или запрос отменён.');
-            else setFriendStatus('✅ Запрос принят!');
-            await loadFriends();
-        } catch (error) {
-            console.error('Friend action error:', error);
-            setFriendStatus('Не удалось выполнить действие.', true);
-        }
-    }
-    document.getElementById('friendsBtn')?.addEventListener('click', async () => {
-        friendsModal?.classList.add('show');
-        const idInput = document.getElementById('myFriendId');
-        if (idInput) idInput.value = playerId;
-        await loadFriends();
-    });
-    document.getElementById('closeFriendsBtn')?.addEventListener('click', () => friendsModal?.classList.remove('show'));
-    document.getElementById('copyMyFriendId')?.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(playerId); setFriendStatus(t('copy_id_success')); }
-        catch (error) { const el = document.getElementById('myFriendId'); el?.select(); setFriendStatus('Выдели ID и скопируй вручную.'); }
-    });
-    document.getElementById('sendFriendRequestBtn')?.addEventListener('click', sendFriendRequest);
-    document.getElementById('friendSearchInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendFriendRequest(); });
-    document.getElementById('incomingFriendsList')?.addEventListener('click', e => {
-        const btn = e.target.closest('.friend-accept');
-        if (btn) handleFriendAction(Number(btn.dataset.id), true);
-    });
-    document.getElementById('myFriendsList')?.addEventListener('click', e => {
-        const btn = e.target.closest('.friend-remove');
-        if (btn) handleFriendAction(Number(btn.dataset.id), false);
-    });
-
-
-
     // ===== ПРОФИЛИ ИГРОКОВ =====
     const profileModal = document.getElementById('profileModal');
     const profileAvatars = ['🙂','😎','🐱','🐼','🦊','🐸','👾','⭐','🔥','🎮'];
@@ -900,12 +717,10 @@ window.addEventListener('load', async () => {
             if (cachedProfile) startupCache.profile = null;
             const profileResults = cachedProfile?.results || await Promise.all([
                 supabaseClient.from('player_profiles').select('player_id,player_name,avatar,bio,created_at').eq('player_id', targetId).maybeSingle(),
-                supabaseClient.from('leaderboard').select('score').eq('player_id', targetId).maybeSingle(),
                 supabaseClient.from('online_players').select('last_seen').eq('player_id', targetId).maybeSingle()
             ]);
-            const [{ data: profile, error: profileError }, { data: scoreRows, error: scoreError }, { data: onlineRow, error: onlineError }] = profileResults;
+            const [{ data: profile, error: profileError }, { data: onlineRow, error: onlineError }] = profileResults;
             if (profileError) throw profileError;
-            if (scoreError) throw scoreError;
             if (onlineError) throw onlineError;
             if (!profile) { document.getElementById('profileNameView').textContent = t('player_not_found'); return; }
             const avatar = profile.avatar || '🙂';
@@ -915,7 +730,6 @@ window.addEventListener('load', async () => {
             document.getElementById('profileNameView').textContent = name;
             document.getElementById('profileIdView').textContent = 'ID: ' + profile.player_id;
             document.getElementById('profileBioView').textContent = bio || t('profile_no_description');
-            document.getElementById('profileScoreView').textContent = formatNumber(Number(scoreRows?.score || 0));
             const isOnline = onlineRow?.last_seen && (Date.now() - new Date(onlineRow.last_seen).getTime()) < 120000;
             document.getElementById('profileOnlineView').textContent = isOnline ? '🟢' : '⚪';
             document.getElementById('profileStatusView').textContent = isOnline ? t('online') : t('offline');
@@ -985,21 +799,6 @@ window.addEventListener('load', async () => {
         const btn = e.target.closest('.profile-avatar-choice');
         if (btn) selectProfileAvatar(btn.dataset.avatar);
     });
-    document.getElementById('myFriendsList')?.addEventListener('click', e => {
-        const btn = e.target.closest('.friend-profile');
-        if (btn) openPlayerProfile(btn.dataset.profileId);
-    });
-    document.getElementById('incomingFriendsList')?.addEventListener('click', e => {
-        const btn = e.target.closest('.friend-profile');
-        if (btn) openPlayerProfile(btn.dataset.profileId);
-    });
-
-    const mainLeaderboardButton = document.getElementById('leaderboardBtn');
-    if (mainLeaderboardButton) mainLeaderboardButton.textContent = '🏆 ТОП-100';
-    document.getElementById('leaderboardBtn')?.addEventListener('click', showLeaderboard);
-    document.getElementById('closeLeaderboardBtn')?.addEventListener('click', () => document.getElementById('leaderboardModal').classList.remove('show'));
-    document.getElementById('submitLeaderboardBtn')?.addEventListener('click', async () => { const success = await syncLeaderboard(); if (success) { startupCache.leaderboard = null; showToast('✅ Твои очки обновлены в Топ-100!'); await showLeaderboard(); } else { showToast('❌ Ошибка отправки'); } });
-
     // ===== PRELOAD MAIN GAME SECTIONS =====
     async function preloadStartupData() {
         if (!supabaseClient) return;
@@ -1022,25 +821,8 @@ window.addEventListener('load', async () => {
                 if (!error && data) startupCache.tourney = { data, time: Date.now() };
             })(),
             (async () => {
-                const { data, error } = await supabaseClient.from('leaderboard').select('player_id, player_name, score, updated_at').order('score', { ascending: false }).limit(100);
-                if (!error && data) startupCache.leaderboard = { data, time: Date.now() };
-            })(),
-            (async () => {
-                const since = new Date(Date.now() - 30000).toISOString();
-                const onlinePromise = supabaseClient.from('online_players').select('player_id,last_seen').gte('last_seen', since);
-                const friendPromise = Promise.all([
-                    supabaseClient.from('friends').select('*').eq('friend_id', playerId).eq('status', 'pending').order('created_at', { ascending: false }),
-                    supabaseClient.from('friends').select('*').eq('player_id', playerId).eq('status', 'pending').order('created_at', { ascending: false }),
-                    supabaseClient.from('friends').select('*').eq('player_id', playerId).eq('status', 'accepted'),
-                    supabaseClient.from('friends').select('*').eq('friend_id', playerId).eq('status', 'accepted')
-                ]);
-                const [onlineResult, results] = await Promise.all([onlinePromise, friendPromise]);
-                if (!onlineResult.error && results.every(result => !result.error)) startupCache.friends = { onlineRows: onlineResult.data || [], results, time: Date.now() };
-            })(),
-            (async () => {
                 const results = await Promise.all([
                     supabaseClient.from('player_profiles').select('player_id,player_name,avatar,bio,created_at').eq('player_id', playerId).maybeSingle(),
-                    supabaseClient.from('leaderboard').select('score').eq('player_id', playerId).maybeSingle(),
                     supabaseClient.from('online_players').select('last_seen').eq('player_id', playerId).maybeSingle()
                 ]);
                 if (results.every(result => !result.error)) startupCache.profile = { results, time: Date.now() };
