@@ -285,28 +285,12 @@ window.addEventListener('load', async () => {
             const { data, error } = await supabaseClient.from('game_settings').select('*').limit(1).maybeSingle();
             if (error) { console.log('game_settings ошибка:', error.message); return; }
             if (!data) { console.log('game_settings: нет данных в таблице'); return; }
-            const { data: adminData, error: adminError } = await supabaseClient
-                .from('admin_settings')
-                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled')
-                .eq('id', 1)
-                .maybeSingle();
-            if (adminError) {
-                console.warn('[ADMIN SETTINGS] Ошибка загрузки:', adminError.message);
-                return;
-            }
             const nextAnniversaryEnabled = data.anniversary_event === true;
             const nextSnowGameEnabled = data.snow_game === true;
             const themeChanged = anniversaryEnabled !== nextAnniversaryEnabled || snowGameEnabled !== nextSnowGameEnabled;
             anniversaryEnabled = nextAnniversaryEnabled;
             snowGameEnabled = nextSnowGameEnabled;
             if (themeChanged) applyTheme();
-            // Онлайн-переключатель отключает только сетевые запросы; локальная игра остаётся доступной.
-            const wasOnlineDisabled = window.ONLINE_FEATURES_DISABLED === true;
-            window.ONLINE_FEATURES_DISABLED = adminData?.online_features_disabled === true;
-            if (!wasOnlineDisabled && window.ONLINE_FEATURES_DISABLED && supabaseClient?.removeAllChannels) {
-                supabaseClient.removeAllChannels().catch(error => console.warn('[ONLINE GATE] Не удалось закрыть realtime-каналы:', error));
-            }
-
             const isClosed = (data.is_closed === true || data.is_closed === 'true');
             const serverVersion = String(data.latest_version || '').trim();
             const versionMismatch = serverVersion !== GAME_VERSION;
@@ -336,6 +320,25 @@ window.addEventListener('load', async () => {
                 return;
             } else {
                 updateOverlay?.classList.remove('show');
+            }
+
+            // Админские параметры загружаются ПОСЛЕ обязательной проверки версии/закрытия.
+            // Ошибка чтения admin_settings больше не может отключить защиту game_settings.
+            const { data: adminData, error: adminError } = await supabaseClient
+                .from('admin_settings')
+                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled')
+                .eq('id', 1)
+                .maybeSingle();
+            if (adminError) {
+                console.warn('[ADMIN SETTINGS] Ошибка загрузки:', adminError.message);
+                return;
+            }
+
+            // Онлайн-переключатель отключает только сетевые запросы; локальная игра остаётся доступной.
+            const wasOnlineDisabled = window.ONLINE_FEATURES_DISABLED === true;
+            window.ONLINE_FEATURES_DISABLED = adminData?.online_features_disabled === true;
+            if (!wasOnlineDisabled && window.ONLINE_FEATURES_DISABLED && supabaseClient?.removeAllChannels) {
+                supabaseClient.removeAllChannels().catch(error => console.warn('[ONLINE GATE] Не удалось закрыть realtime-каналы:', error));
             }
 
             const tickerMessage = String(adminData.ticker_text || '').trim();
