@@ -63,7 +63,7 @@ body.bg-hacker #chatMessages::-webkit-scrollbar-thumb { background: #00ff41; }
     content: "👑";
     position: absolute;
     left: 50%;
-    top: -0.48em;
+    top: -0.68em;
     transform: translateX(-50%) rotate(-7deg);
     font-size: 0.72em;
     line-height: 1;
@@ -1437,7 +1437,7 @@ body.bg-snow-game::before, body.bg-snow-game::after { content: ""; position: fix
 body.bg-snow-game::after { background-position: 110px 80px; background-size: 190px 190px; animation-duration: 17s; opacity: .55; }
 @keyframes snowGameFall { from { transform: translateY(0); } to { transform: translateY(100vh); } }
 .brain .skin-emoji { position: relative; display: inline-block; line-height: 1; }
-.brain .skin-emoji .snow-game-hat { position: absolute; z-index: 8; width: 1.55em; height: 1.32em; object-fit: contain; top: -0.68em; left: 50%; transform: translateX(-50%); pointer-events: none; user-select: none; filter: drop-shadow(0 3px 4px rgba(20, 54, 91, .28)); }
+.brain .skin-emoji .snow-game-hat { position: absolute; z-index: 8; width: 1.55em; height: 1.32em; object-fit: contain; top: -0.48em; left: 50%; transform: translateX(-50%); pointer-events: none; user-select: none; filter: drop-shadow(0 3px 4px rgba(20, 54, 91, .28)); }
 @media (prefers-reduced-motion: reduce) { body.bg-snow-game::before, body.bg-snow-game::after { animation: none; } }
 
 
