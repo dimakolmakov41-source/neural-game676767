@@ -1588,3 +1588,11 @@ body.bg-snow-game .leaderboard-btn:hover {
 .feature-primary-row #shopOrbBtn { grid-column:1 / -1; }
 .feature-primary-row #shopOrbBtn { transform:translateY(-6px); }
 .feature-extra-group .feature-launch-row { margin:8px; }
+
+
+/* Small positioning adjustment requested after menu testing. */
+#shopOrbBtn.shop-orb-btn { top: 4px !important; }
+.corner-tourney-btn { top: 20px !important; left: 20px !important; right: auto !important; }
+@media (min-width: 768px) {
+  .corner-tourney-btn { top: 30px !important; left: 30px !important; }
+}
