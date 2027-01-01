@@ -1728,3 +1728,17 @@ body.bg-birthday {
 .brain.evo-stage-5 {
     box-shadow: none !important;
 }
+
+
+/* Only the visible brain glyph receives clicks; the old transparent circle is not a hitbox. */
+#clickableObject {
+    pointer-events: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+#clickableObject #brainEmoji {
+    pointer-events: auto !important;
+    cursor: pointer;
+    touch-action: manipulation;
+}
