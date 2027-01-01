@@ -287,15 +287,15 @@ window.addEventListener('load', async () => {
             if (!data) { console.log('game_settings: нет данных в таблице'); return; }
             const { data: adminData, error: adminError } = await supabaseClient
                 .from('admin_settings')
-                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled, anniversary_event, snow_game')
+                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled')
                 .eq('id', 1)
                 .maybeSingle();
             if (adminError) {
                 console.warn('[ADMIN SETTINGS] Ошибка загрузки:', adminError.message);
                 return;
             }
-            const nextAnniversaryEnabled = adminData?.anniversary_event === true;
-            const nextSnowGameEnabled = adminData?.snow_game === true;
+            const nextAnniversaryEnabled = data.anniversary_event === true;
+            const nextSnowGameEnabled = data.snow_game === true;
             const themeChanged = anniversaryEnabled !== nextAnniversaryEnabled || snowGameEnabled !== nextSnowGameEnabled;
             anniversaryEnabled = nextAnniversaryEnabled;
             snowGameEnabled = nextSnowGameEnabled;
