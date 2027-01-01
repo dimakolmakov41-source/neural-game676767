@@ -1745,3 +1745,25 @@ body.bg-birthday {
 
 
 .core-energy-section{margin-top:18px;padding-top:14px;border-top:1px solid rgba(120,180,255,.28)}.core-energy-balance{padding:10px;margin:8px 0;border-radius:10px;background:rgba(40,120,190,.14);text-align:center}.core-energy-balance strong{color:#63d9ff}.core-energy-hint{font-size:12px;opacity:.78;text-align:center;margin:6px 0 12px}.core-energy-section .core-branch-card{margin:8px 0}
+
+
+/* Плавающая надпись над тестовой кнопкой. */
+.test-handler-label {
+    display: block;
+    width: 100%;
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    opacity: .82;
+    animation: testHandlerFloat 2.4s ease-in-out infinite;
+    will-change: transform;
+}
+@keyframes testHandlerFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .test-handler-label { animation: none; }
+}
