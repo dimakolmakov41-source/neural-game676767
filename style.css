@@ -1560,3 +1560,30 @@ body.bg-snow-game .leaderboard-btn:hover {
 .brain .eyes .eye {
   flex: 0 0 auto;
 }
+
+
+/* Organized navigation: group secondary actions without removing their controls. */
+#mainMenu .menu-actions-organized { display:flex; flex-direction:column; gap:10px; }
+#mainMenu .menu-primary-actions { display:flex; flex-direction:column; gap:7px; }
+#mainMenu .menu-primary-row, #mainMenu .menu-secondary-row { margin:0; }
+#mainMenu .menu-secondary-row .menu-btn { min-height:42px; }
+#mainMenu .menu-extra-group, .feature-extra-group {
+    border:1px solid rgba(125,190,255,.32);
+    border-radius:14px;
+    background:rgba(7,18,40,.48);
+    overflow:hidden;
+}
+#mainMenu .menu-extra-group > summary, .feature-extra-group > summary {
+    cursor:pointer; list-style:none; padding:12px 14px; text-align:center;
+    color:#d8eaff; font-weight:800; font-size:13px;
+}
+#mainMenu .menu-extra-group > summary::-webkit-details-marker,
+.feature-extra-group > summary::-webkit-details-marker { display:none; }
+#mainMenu .menu-extra-group[open] > summary, .feature-extra-group[open] > summary {
+    border-bottom:1px solid rgba(125,190,255,.22);
+}
+#mainMenu .menu-extra-group .menu-buttons-row { margin:8px; }
+.feature-navigation { margin:12px 0; display:flex; flex-direction:column; gap:8px; }
+.feature-primary-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.feature-primary-row #shopOrbBtn { grid-column:1 / -1; }
+.feature-extra-group .feature-launch-row { margin:8px; }

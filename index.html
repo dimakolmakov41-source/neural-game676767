@@ -90,30 +90,33 @@
                 </div>
             </div>
 
-            <div class="menu-actions-grid">
-                <div class="menu-buttons-row">
-                    <div class="menu-btn menu-btn-primary" id="playBtn" data-i18n="play">🎮 ИГРАТЬ</div>
-                    <div class="menu-btn" id="settingsBtn" data-i18n="settings">⚙️ НАСТРОЙКИ</div>
+            <div class="menu-actions-grid menu-actions-organized">
+                <div class="menu-primary-actions">
+                    <div class="menu-buttons-row menu-primary-row">
+                        <div class="menu-btn menu-btn-primary" id="playBtn" data-i18n="play">🎮 ИГРАТЬ</div>
+                        <div class="menu-btn" id="settingsBtn" data-i18n="settings">⚙️ НАСТРОЙКИ</div>
+                    </div>
+                    <div class="menu-buttons-row menu-secondary-row">
+                        <div class="menu-btn" id="prestigeBtn" data-i18n="prestige">🌟 ПЕРЕРОЖДЕНИЕ</div>
+                        <div class="menu-btn neural-core-menu-btn" id="neuralCoreBtn" data-i18n="core_menu">🧠 ЯДРО НЕЙРОСЕТИ</div>
+                    </div>
+                    <div class="menu-buttons-row menu-secondary-row">
+                        <div class="menu-btn menu-btn-gift" id="dailyGiftBtn" data-i18n="daily_gift">🎁 ПОДАРОК</div>
+                    </div>
                 </div>
-                <div class="menu-buttons-row menu-row-full">
-                    <div class="menu-btn" id="prestigeBtn" data-i18n="prestige">🌟 ПЕРЕРОЖДЕНИЕ</div>
-                </div>
-                <div class="menu-buttons-row menu-row-full">
-                    <div class="menu-btn neural-core-menu-btn" id="neuralCoreBtn" data-i18n="core_menu">🧠 ЯДРО НЕЙРОСЕТИ</div>
-                </div>
-                <div class="menu-buttons-row">
-                    <div class="menu-btn" id="friendsBtn">👥 ДРУЗЬЯ</div>
-                    <div class="menu-btn" id="myProfileBtn">👤 МОЙ ПРОФИЛЬ</div>
-                </div>
-                <div class="menu-buttons-row menu-row-full">
-                    <button class="menu-btn stream-menu-btn" id="streamBtn" type="button">
-                        📡 ЭФИР <span class="stream-live-dot" id="streamLiveDot" aria-label="Сейчас идёт эфир" hidden></span>
-                    </button>
-                </div>
-                <div class="menu-buttons-row">
-                    <div class="menu-btn menu-btn-gift" id="dailyGiftBtn" data-i18n="daily_gift">🎁 ПОДАРОК</div>
-                    <div class="menu-btn" id="shareBtn" data-i18n="share">📤 ПОДЕЛИТЬСЯ</div>
-                </div>
+                <details class="menu-extra-group">
+                    <summary>👥 Сообщество и профиль</summary>
+                    <div class="menu-buttons-row">
+                        <div class="menu-btn" id="friendsBtn">👥 ДРУЗЬЯ</div>
+                        <div class="menu-btn" id="myProfileBtn">👤 МОЙ ПРОФИЛЬ</div>
+                    </div>
+                    <div class="menu-buttons-row">
+                        <button class="menu-btn stream-menu-btn" id="streamBtn" type="button">
+                            📡 ЭФИР <span class="stream-live-dot" id="streamLiveDot" aria-label="Сейчас идёт эфир" hidden></span>
+                        </button>
+                        <div class="menu-btn" id="shareBtn" data-i18n="share">📤 ПОДЕЛИТЬСЯ</div>
+                    </div>
+                </details>
             </div>
             <div class="menu-footer-note"><span>✦</span> РАЗВИВАЙ СВОЮ НЕЙРОСЕТЬ <span>✦</span></div>
         </div>
@@ -155,7 +158,24 @@
             
             <div class="achievements-btn" id="achBtn" data-i18n="achievements">🏆 ДОСТИЖЕНИЯ</div>
             <div class="leaderboard-btn" id="leaderboardBtn">🏆 ТОП-100</div>
-            <div class="feature-launch-row"><button class="feature-launch-btn" id="evolutionFeatureBtn">🧠 ЭВОЛЮЦИЯ</button><button class="feature-launch-btn" id="dailyTasksBtn">🎯 ЗАДАНИЯ</button><button class="feature-launch-btn" id="mutationFeatureBtn">🧬 МУТАЦИИ</button><button class="feature-launch-btn" id="virusFeatureBtn">🦠 БИТВА С ВИРУСОМ</button><button class="feature-launch-btn" id="technologyTreeBtn">🌳 ДРЕВО ТЕХНОЛОГИЙ</button><button class="feature-launch-btn" id="laboratoryBtn">🧪 ЛАБОРАТОРИЯ</button><button class="feature-launch-btn" id="neuroContainersBtn">📦 НЕЙРО-КОНТЕЙНЕРЫ</button><button id="shopOrbBtn" class="feature-launch-btn shop-orb-btn" type="button" aria-label="Открыть магазин нейросетей" data-i18n-aria-label="open_neural_shop" title="Магазин нейросетей" data-i18n-title="neural_shop_title">🧠 МАГАЗИН НЕЙРОСЕТЕЙ</button><button class="feature-launch-btn corner-chat-btn hidden" id="chatBtn" type="button">💬 ГЛОБАЛЬНЫЙ ЧАТ</button></div>
+            <div class="feature-navigation">
+                <div class="feature-primary-row">
+                    <button id="shopOrbBtn" class="feature-launch-btn shop-orb-btn" type="button" aria-label="Открыть магазин нейросетей" data-i18n-aria-label="open_neural_shop" title="Магазин нейросетей" data-i18n-title="neural_shop_title">🧠 МАГАЗИН НЕЙРОСЕТЕЙ</button>
+                    <button class="feature-launch-btn" id="evolutionFeatureBtn">🧠 ЭВОЛЮЦИЯ</button>
+                    <button class="feature-launch-btn" id="dailyTasksBtn">🎯 ЗАДАНИЯ</button>
+                </div>
+                <details class="feature-extra-group">
+                    <summary>⚙️ Дополнительные игровые системы</summary>
+                    <div class="feature-launch-row">
+                        <button class="feature-launch-btn" id="mutationFeatureBtn">🧬 МУТАЦИИ</button>
+                        <button class="feature-launch-btn" id="virusFeatureBtn">🦠 БИТВА С ВИРУСОМ</button>
+                        <button class="feature-launch-btn" id="technologyTreeBtn">🌳 ДРЕВО ТЕХНОЛОГИЙ</button>
+                        <button class="feature-launch-btn" id="laboratoryBtn">🧪 ЛАБОРАТОРИЯ</button>
+                        <button class="feature-launch-btn" id="neuroContainersBtn">📦 НЕЙРО-КОНТЕЙНЕРЫ</button>
+                        <button class="feature-launch-btn corner-chat-btn hidden" id="chatBtn" type="button">💬 ГЛОБАЛЬНЫЙ ЧАТ</button>
+                    </div>
+                </details>
+            </div>
 
             <div class="shop-panel" id="shopPanel" aria-hidden="true">
                 <div class="shop-tabs-row">
