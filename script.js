@@ -1302,7 +1302,7 @@ window.addEventListener('load', async () => {
         const hasCustomPhoto = !!localStorage.getItem(CUSTOM_BRAIN_PHOTO_KEY);
         if (emoji) {
             if (hasCustomPhoto || currentSkin === 'amethyst') emoji.style.display = 'none';
-            else { emoji.innerText = currentSkin === 'halloween' ? '🎃' : '🧠'; emoji.style.display = 'block'; }
+            else { const brainText = emoji.firstChild; if (brainText && brainText.nodeType === Node.TEXT_NODE) brainText.nodeValue = currentSkin === 'halloween' ? '🎃' : '🧠'; emoji.style.display = 'block'; }
         }
         applyCustomBrainPhoto();
         updateBrainEvolution();
