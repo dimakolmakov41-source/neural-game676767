@@ -1596,3 +1596,19 @@ body.bg-snow-game .leaderboard-btn:hover {
 @media (min-width: 768px) {
   .corner-tourney-btn { top: 30px !important; left: 30px !important; }
 }
+
+
+/* Separate the shop control from the tournament shortcut. */
+#shopOrbBtn.shop-orb-btn { transform: translateY(-18px) !important; }
+.corner-tourney-btn {
+    top: 82px !important;
+    right: 16px !important;
+    left: auto !important;
+}
+@media (min-width: 768px) {
+    .corner-tourney-btn {
+        top: 100px !important;
+        right: 24px !important;
+        left: auto !important;
+    }
+}
