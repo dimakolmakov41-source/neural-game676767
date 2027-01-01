@@ -1590,24 +1590,32 @@ body.bg-snow-game .leaderboard-btn:hover {
 .feature-extra-group .feature-launch-row { margin:8px; }
 
 
-/* Small positioning adjustment requested after menu testing. */
-#shopOrbBtn.shop-orb-btn { top: 4px !important; }
-.corner-tourney-btn { top: 20px !important; left: 20px !important; right: auto !important; }
-@media (min-width: 768px) {
-  .corner-tourney-btn { top: 30px !important; left: 30px !important; }
+/* Keep the shop button in its grid row instead of positioning it over the HUD. */
+.feature-primary-row > #shopOrbBtn {
+    position: static !important;
+    inset: auto !important;
+    grid-column: 1 / -1;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 45px !important;
+    margin: 0 !important;
+    padding: 12px 10px !important;
+    border-radius: 13px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transform: none !important;
 }
-
-
-/* Separate the shop control from the tournament shortcut. */
-#shopOrbBtn.shop-orb-btn { transform: translateY(-18px) !important; }
+/* Move the tournament shortcut below the two top resource bars. */
 .corner-tourney-btn {
-    top: 82px !important;
+    top: 205px !important;
     right: 16px !important;
     left: auto !important;
 }
 @media (min-width: 768px) {
     .corner-tourney-btn {
-        top: 100px !important;
+        top: 225px !important;
         right: 24px !important;
         left: auto !important;
     }
