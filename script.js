@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
-const GAME_VERSION = "7.0.2";
+const GAME_VERSION = "7.0.3";
 const SAVE_KEY = "neuralEvoSave";
 const ENABLE_HTML_PROTECTION = true; // <--- TRUE / FALSE (Включить / Выключить защиту)
 const SUPABASE_URL = 'https://kbkmueilgjmintuwkfzv.supabase.co';
@@ -1489,6 +1489,55 @@ window.addEventListener('load', async () => {
     function spawnPet() { const pet = document.getElementById('pet'); if (!pet || !pet.classList.contains('hidden')) return; pet.classList.remove('hidden'); pet.style.left = '-50px'; pet.style.top = (Math.random() * 60 + 20) + '%'; let pos = -50; const int = setInterval(() => { pos += 3; pet.style.left = pos + 'px'; if (pos > window.innerWidth) { clearInterval(int); pet.classList.add('hidden'); } }, 30); pet.onclick = () => { clearInterval(int); pet.classList.add('hidden'); stars += 50; totalStarsEarned += 50; updateUI(); saveGame(); showToast('✨ Питомец дал +50⭐!'); playBuySound(); }; }
     setInterval(spawnPet, 90000);
 
+    // Локальный нейронный дождь: отдельный таймер на каждом устройстве, без запросов к Supabase.
+    const NEURON_RAIN_INTERVAL = 5 * 60 * 1000;
+    let neuronRainActive = false;
+    function startNeuronRain() {
+        if (neuronRainActive) return;
+        neuronRainActive = true;
+        const layer = document.createElement('div');
+        layer.id = 'neuronRainLayer';
+        layer.className = 'neuron-rain-layer';
+        layer.setAttribute('aria-label', 'Нейронный дождь');
+        document.body.appendChild(layer);
+        showToast('🌧️ Начался нейронный дождь! Лови падающие нейроны!');
+        let spawned = 0;
+        const maxNeurons = 14;
+        const spawnTimer = setInterval(() => {
+            if (spawned >= maxNeurons || !layer.isConnected) {
+                clearInterval(spawnTimer);
+                return;
+            }
+            spawned++;
+            const neuron = document.createElement('button');
+            neuron.type = 'button';
+            neuron.className = 'neuron-rain-drop';
+            neuron.textContent = ['🔹','💠','🧠','✨'][Math.floor(Math.random() * 4)];
+            neuron.setAttribute('aria-label', 'Поймать нейрон');
+            neuron.style.left = (5 + Math.random() * 88) + 'vw';
+            neuron.style.animationDuration = (3.2 + Math.random() * 1.8) + 's';
+            neuron.addEventListener('click', () => {
+                if (!neuron.isConnected) return;
+                points += 2500;
+                updateUI();
+                saveGame();
+                neuron.remove();
+                showToast('💠 +2 500 🧠');
+                playBuySound();
+            }, { once: true });
+            layer.appendChild(neuron);
+            setTimeout(() => neuron.remove(), 5500);
+        }, 650);
+        setTimeout(() => {
+            clearInterval(spawnTimer);
+            layer.remove();
+            neuronRainActive = false;
+        }, 18000);
+    }
+    // Отсчёт начинается при загрузке игры и не сбрасывается при переходе в меню/разделы.
+    setInterval(startNeuronRain, NEURON_RAIN_INTERVAL);
+
+
     let bossHp = 0, bossMaxHp = 0, bossActive = false;
     function spawnBoss() { if(bossActive) return; bossActive = true; bossMaxHp = 100 + totalClicks * 2; bossHp = bossMaxHp; const overlay = document.getElementById('bossOverlay'); const hpFill = document.getElementById('bossHpFill'); const emoji = document.getElementById('bossEmoji'); document.querySelector('.boss-title').innerText = t('boss_title'); document.querySelector('.boss-hint').innerText = t('boss_hint'); overlay.classList.add('show'); hpFill.style.width = '100%'; emoji.onclick = () => { if(!bossActive) return; bossHp--; hpFill.style.width = (bossHp/bossMaxHp*100) + '%'; playClickSound(); if(bossHp <= 0) { bossActive = false; overlay.classList.remove('show'); const reward = 50000; points += reward; stars += 100; totalStarsEarned += 100; updateUI(); saveGame(); showToast(`${t('boss_killed')} +${formatNumber(reward)}🧠 +100⭐`); playBuySound(); } }; setTimeout(() => { if(bossActive){ bossActive = false; overlay.classList.remove('show'); } }, 15000); }
 
@@ -1939,13 +1988,6 @@ window.addEventListener('load', async () => {
         syncGameMusic();
     });
 
-    document.getElementById('testBtn3')?.addEventListener('click', () => {
-        showToast('✅ Тест 3 работает');
-    });
-
-    document.getElementById('testButton')?.addEventListener('click', () => {
-        showToast('не обращайте внимания на кнопку');
-    });
 
 
     const neuralShopModal = document.getElementById('neuralShopModal');
