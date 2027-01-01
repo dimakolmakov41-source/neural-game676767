@@ -2071,8 +2071,8 @@ window.addEventListener('load', async () => {
         if (isHalloween() && Math.random() < 0.02) { stars += 5; totalStarsEarned += 5; showToast(t('pumpkin_click')); spawnFloatText(x, y - 50, "🎃 +5⭐"); playBuySound(); }
     }
 
-    function handlePointerDown(e) { e.preventDefault(); if (e.pointerType === 'mouse' && e.button !== 0) return; const gain = getClickPower(); processSingleClick(gain, e.clientX, e.clientY); const brain = document.getElementById('clickableObject'); if(brain) { brain.style.transform = 'scale(0.92)'; setTimeout(() => brain.style.transform = '', 120); } updateUI(); saveGame(); }
-    const clickable = document.getElementById('clickableObject'); if (clickable) { clickable.addEventListener('pointerdown', handlePointerDown); }
+    function handlePointerDown(e) { e.preventDefault(); if (e.pointerType === 'mouse' && e.button !== 0) return; const gain = getClickPower(); processSingleClick(gain, e.clientX, e.clientY); const brainEmoji = document.getElementById('brainEmoji'); if (brainEmoji) { brainEmoji.style.transform = 'scale(0.92)'; setTimeout(() => brainEmoji.style.transform = '', 120); } updateUI(); saveGame(); }
+    const clickable = document.getElementById('brainEmoji'); if (clickable) { clickable.addEventListener('pointerdown', handlePointerDown); }
     const brainPhotoInput = document.getElementById('brainPhotoInput');
     document.getElementById('chooseBrainPhotoBtn')?.addEventListener('click', () => brainPhotoInput?.click());
     brainPhotoInput?.addEventListener('change', async () => {
