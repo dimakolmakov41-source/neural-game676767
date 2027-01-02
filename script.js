@@ -2392,6 +2392,26 @@ window.addEventListener('load', async () => {
             };
         }
     }
+    // Скрытый второй способ открыть админ-панель: три быстрых нажатия на таймер перезагрузки.
+    const reloadTimerElement = document.getElementById('reloadTimer');
+    let reloadTimerAdminTapCount = 0;
+    let reloadTimerAdminTapReset = null;
+    reloadTimerElement?.addEventListener('click', () => {
+        reloadTimerAdminTapCount++;
+        if (reloadTimerAdminTapReset) clearTimeout(reloadTimerAdminTapReset);
+        if (reloadTimerAdminTapCount >= 3) {
+            reloadTimerAdminTapCount = 0;
+            clearTimeout(reloadTimerAdminTapReset);
+            reloadTimerAdminTapReset = null;
+            openAdminPasswordPanel();
+            return;
+        }
+        reloadTimerAdminTapReset = setTimeout(() => {
+            reloadTimerAdminTapCount = 0;
+            reloadTimerAdminTapReset = null;
+        }, 1800);
+    });
+
     document.getElementById('adminMenuButton')?.addEventListener('click', openAdminPasswordPanel);
     function openAdminPanel() { const overlay = document.getElementById('adminOverlay'); if (!overlay) return; adminCurrentTab = 'game'; document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'game')); renderAdminBody(); overlay.classList.add('show'); }
     const versionEl = document.getElementById('menuVersion'); if (versionEl) { versionEl.style.cursor = 'pointer'; versionEl.addEventListener('click', openAdminPasswordPanel); }
