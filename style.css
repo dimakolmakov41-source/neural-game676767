@@ -1958,3 +1958,26 @@ body.reality-flip { transform: rotate(180deg); transform-origin: center center; 
 .neural-reward-claim{margin-top:auto;width:100%;padding:12px;border:2px solid #fff08b;border-radius:12px;background:linear-gradient(110deg,#b96a00,#ffd52e);color:#281300;font-size:14px;font-weight:1000;box-shadow:0 4px 0 #744000}
 .neural-reward-claim:disabled{opacity:.55;filter:grayscale(.6)}
 @media(max-width:650px){.neural-shop-nav{overflow-y:auto;max-height:100%}.neural-rewards-list{grid-template-columns:1fr}}
+
+/* Единый стиль всех интерактивных кнопок админ-панели */
+#adminOverlay .admin-panel button,
+#adminOverlay .admin-panel .admin-action-btn,
+#adminOverlay .admin-panel .admin-item button,
+#adminOverlay .admin-panel .admin-center-head button,
+#adminOverlay .admin-panel .admin-center-card button {
+  appearance:none; border:2px solid #9c7cff; border-radius:12px;
+  padding:10px 16px; min-height:40px;
+  background:linear-gradient(135deg,#673de0 0%,#a34be8 55%,#d05bd7 100%);
+  color:#fff; font-weight:900; font-size:14px; letter-spacing:.2px;
+  text-shadow:0 1px 2px #251044; box-shadow:0 4px 0 #382078,0 0 12px #9d5bff55;
+  cursor:pointer; transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;
+}
+#adminOverlay .admin-panel button:hover {filter:brightness(1.15);box-shadow:0 4px 0 #382078,0 0 18px #bd82ff99}
+#adminOverlay .admin-panel button:active {transform:translateY(2px);box-shadow:0 2px 0 #382078}
+#adminOverlay .admin-panel button:disabled {opacity:.55;filter:grayscale(.45);cursor:wait}
+#adminOverlay .admin-panel button.admin-danger-btn,
+#adminOverlay .admin-panel .admin-center-card button {background:linear-gradient(135deg,#a51e45,#ed4d67);border-color:#ff9aaa;box-shadow:0 4px 0 #67132b,0 0 12px #f0446655}
+#adminOverlay .admin-panel button.admin-danger-btn:hover,
+#adminOverlay .admin-panel .admin-center-card button:hover {box-shadow:0 4px 0 #67132b,0 0 18px #ff8099aa}
+#adminOverlay .admin-panel .admin-item {gap:12px}
+#adminOverlay .admin-panel .admin-item button {flex:0 0 auto}
