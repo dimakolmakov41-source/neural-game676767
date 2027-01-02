@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
-const GAME_VERSION = "7.0.33";
+const GAME_VERSION = "7.0.5";
 const SAVE_KEY = "neuralEvoSave";
 const ENABLE_HTML_PROTECTION = true; // <--- TRUE / FALSE (Включить / Выключить защиту)
 const SUPABASE_URL = 'https://kbkmueilgjmintuwkfzv.supabase.co';
@@ -922,6 +922,7 @@ window.addEventListener('load', async () => {
         const body = document.body;
         body.classList.toggle('bg-rainbow', activeAbuseEffects.includes('rainbow'));
         body.classList.toggle('bg-global-failure', activeAbuseEffects.includes('global_failure'));
+        body.classList.toggle('reality-flip', activeAbuseEffects.includes('reality_flip'));
         if (activeAbuseEffects.includes('digital_rain')) startDigitalRain();
         else stopDigitalRain();
         if (activeAbuseEffects.includes('star_rain')) { const startedAt = Number(state.star_rain); if (Number.isFinite(startedAt) && startedAt > 0) startStarRain(false, startedAt); else stopStarRain(); }
@@ -988,7 +989,7 @@ window.addEventListener('load', async () => {
     }
 
     async function toggleAbuseEffect(feature, enable) {
-        const allowed = ['rainbow', 'global_failure', 'digital_rain', 'star_rain', 'brain_dialogue', 'global_announcement', 'global_boss'];
+        const allowed = ['rainbow', 'global_failure', 'digital_rain', 'star_rain', 'brain_dialogue', 'global_announcement', 'global_boss', 'reality_flip'];
         if (!allowed.includes(feature)) throw new Error('Неизвестный эффект.');
         return callGameAdmin({ action: 'toggle_abuse', feature, enabled: !!enable });
     }
@@ -1053,7 +1054,7 @@ window.addEventListener('load', async () => {
     }
 
     // ===== ОСТАЛЬНАЯ ЛОГИКА ИГРЫ =====
-    const ACHIEVEMENTS = [{ id: 'click1', name: 'Первый клик', desc: 'Сделай 1 клик', condition: () => totalClicks >= 1, points: 100, stars: 1 },{ id: 'click1000', name: 'Кликер-маньяк', desc: 'Сделай 1000 кликов', condition: () => totalClicks >= 1000, points: 5000, stars: 10 },{ id: 'neuron10', name: 'Новичок', desc: 'Купи 10 сетей', condition: () => purchasedCount >= 10, points: 1000, stars: 5 },{ id: 'neuron100', name: 'Коллекционер', desc: 'Купи 100 сетей', condition: () => purchasedCount >= 100, points: 50000, stars: 50 },{ id: 'neuron500', name: 'Сетевой магнат', desc: 'Купи 500 сетей', condition: () => purchasedCount >= 500, points: 500000, stars: 200 },{ id: 'prestige1', name: 'Перерождение', desc: 'Сделай первое перерождение', condition: () => prestigeLevel >= 1, points: 100000, stars: 100 },{ id: 'star100', name: 'Звездочёт', desc: 'Накопи 100 звёзд', condition: () => stars >= 100, points: 10000, stars: 0 },{ id: 'star1000', name: 'Галактика', desc: 'Накопи 1000 звёзд', condition: () => stars >= 1000, points: 100000, stars: 0 },{ id: 'boss', name: 'Босс', desc: 'Купи ВСЕ 2200 сетей', condition: () => purchasedCount >= 2200, points: 10000000, stars: 5000 }];
+    const ACHIEVEMENTS = [{ id: 'click1', name: 'Первый клик', desc: 'Сделай 1 клик', condition: () => totalClicks >= 1, points: 100, stars: 1 },{ id: 'click1000', name: 'Кликер-маньяк', desc: 'Сделай 1000 кликов', condition: () => totalClicks >= 1000, points: 5000, stars: 10 },{ id: 'neuron10', name: 'Новичок', desc: 'Купи 10 сетей', condition: () => purchasedCount >= 10, points: 1000, stars: 5 },{ id: 'neuron100', name: 'Коллекционер', desc: 'Купи 100 сетей', condition: () => purchasedCount >= 100, points: 50000, stars: 50 },{ id: 'neuron500', name: 'Сетевой магнат', desc: 'Купи 500 сетей', condition: () => purchasedCount >= 500, points: 500000, stars: 200 },{ id: 'prestige1', name: 'Перерождение', desc: 'Сделай первое перерождение', condition: () => prestigeLevel >= 1, points: 100000, stars: 100 },{ id: 'star100', name: 'Звездочёт', desc: 'Накопи 100 звёзд', condition: () => stars >= 100, points: 10000, stars: 0 },{ id: 'star1000', name: 'Галактика', desc: 'Накопи 1000 звёзд', condition: () => stars >= 1000, points: 100000, stars: 0 },{ id: 'boss', name: 'Босс', desc: 'Купи ВСЕ 2200 сетей', condition: () => purchasedCount >= 2200, points: 10000000, stars: 5000 },{ id: 'secret7777', name: 'Семь по семь', desc: 'Сделай 7777 кликов', condition: () => totalClicks >= 7777, points: 7777, stars: 77, secret: true },{ id: 'secret77neurons', name: 'Тайный архитектор', desc: 'Купи 77 нейросетей', condition: () => purchasedCount >= 77, points: 7700, stars: 70, secret: true },{ id: 'secretNight', name: 'Ночной разум', desc: 'Сделай 100 кликов с полуночи до 05:00', condition: () => new Date().getHours() < 5 && totalClicks >= 100, points: 10000, stars: 100, secret: true }];
     const neuralNames = ["Перцептрон","Нейро-искра","Сверточная","Рекуррентная","Трансформер","Квантовая","GPT-клик","Автокодировщик","DALL-E","Глубокий мозг","Gemini","Нейро-интерфейс","Claude 3","Мультивселенная","Midjourney","Легендарная","Сингулярность","Божественный ИИ","Нейро-Земля","ИИ-Солнце","Галактическая","Космическая","Сверхразум","ДНК-бота","Бесконечность","Лев","Тигр","Медведь","Волк","Лиса","Орёл","Сокол","Дельфин","Кит","Акула","Пантера","Ягуар","Леопард","Гепард","Зебра","Жираф","Слон","Носорог","Бегемот","Крокодил","Питон","Анаконда","Хамелеон","Игуана","Фламинго","Пингвин","Сова","Ястреб","Скорпион","Паук","Пицца","Бургер","Суши","Роллы","Рамен","Паста","Спагетти","Лазанья","Тирамису","Панна-котта","Крем-брюле","Макаронс","Эклер","Пончик","Круассан","Багет","Сыр","Ветчина","Колбаса","Бекон","Стейк","Гриль","Барбекю","Шашлык","Плов","Борщ","Оливье","Сельдь","Икра","Блины","Меркурий","Венера","Земля","Марс","Юпитер","Сатурн","Уран","Нептун","Плутон","Церера","Эрида","Макемаке","Хаумеа","Седна","Орк","Иксион","Варуна","Квавар","Фобос","Деймос","Ио","Европа","Ганимед","Каллисто","Титан","Рея","Япет","Мимас","Энцелад","Тритон","Mario","Link","Samus","Kirby","Fox","Pikachu","Charizard","Mewtwo","Cloud","Sephiroth","Sonic","Tails","Knuckles","Shadow","Master Chief","Cortana","Doom","Ryu","Ken","Chun-Li","Kratos","Atreus","Lara","Nathan","Ezio","Altair","Gordon","Freeman","Chell","Wheatley"];
     let upgrades = []; for (let i = 0; i < 2200; i++) { upgrades.push({ id: i, name: i < neuralNames.length ? neuralNames[i] : `Нейросеть #${i + 1}`, power: i === 0 ? 1 : 1 + Math.floor(i / 10), price: i === 0 ? 20 : Math.floor(20 * Math.pow(1.17, i)), purchased: i === 0 }); }
     let currentPage = 0, ITEMS_PER_PAGE = 20, totalPages = Math.ceil(upgrades.length / ITEMS_PER_PAGE);
@@ -1520,7 +1521,7 @@ window.addEventListener('load', async () => {
     function updateDailyGiftUI() { const btn = document.getElementById('dailyGiftBtn'); if (!btn) return; if (canGetDailyGift()) { btn.style.opacity = '1'; btn.style.animation = 'dailyGiftPulse 1.5s ease-in-out infinite'; } else { btn.style.opacity = '0.5'; btn.style.animation = 'none'; } }
 
     function checkAchievements() { let newUnlocked = false; ACHIEVEMENTS.forEach(ach => { if (!unlockedAchievements.includes(ach.id) && ach.condition()) { unlockedAchievements.push(ach.id); points += ach.points; stars += ach.stars; totalStarsEarned += ach.stars; newUnlocked = true; showToast(`${t('ach_unlocked')} ${ach.name}`); playBuySound(); } }); if (newUnlocked) { localStorage.setItem('neuralAch', JSON.stringify(unlockedAchievements)); renderAchievements(); } }
-    function renderAchievements() { const list = document.getElementById('achList'); if (!list) return; let html = ''; ACHIEVEMENTS.forEach(ach => { const isUnlocked = unlockedAchievements.includes(ach.id); html += `<div class="${isUnlocked ? 'ach-item unlocked' : 'ach-item locked'}"><div class="ach-info"><div class="ach-name">${isUnlocked ? '🏆' : '🔒'} ${ach.name}</div><div class="ach-desc">${ach.desc}</div></div><div class="ach-reward">+${formatNumber(ach.points)}🧠 +${ach.stars}⭐</div></div>`; }); list.innerHTML = html; }
+    function renderAchievements() { const list = document.getElementById('achList'); if (!list) return; let html = ''; ACHIEVEMENTS.forEach(ach => { const isUnlocked = unlockedAchievements.includes(ach.id); const hidden = ach.secret && !isUnlocked; html += `<div class="${isUnlocked ? 'ach-item unlocked' : 'ach-item locked'}"><div class="ach-info"><div class="ach-name">${isUnlocked ? '🏆' : '🔒'} ${hidden ? 'Секретное достижение' : ach.name}</div><div class="ach-desc">${hidden ? 'Условия неизвестны' : ach.desc}</div></div><div class="ach-reward">${hidden ? '???' : '+' + formatNumber(ach.points) + '🧠 +' + ach.stars + '⭐'}</div></div>`; }); list.innerHTML = html; }
     function spawnMeteor() { const el = document.createElement('div'); el.className = 'meteor'; el.innerText = '📢'; const startY = Math.random() * (window.innerHeight - 100); el.style.top = startY + 'px'; el.style.left = '-100px'; document.body.appendChild(el); el.addEventListener('click', () => { points += 5000; updateUI(); saveGame(); showToast(`${t('meteor_win')}5000🧠`); playBuySound(); el.remove(); }); let pos = -100; const int = setInterval(() => { pos += 6; el.style.left = pos + 'px'; if (pos > window.innerWidth + 50) { clearInterval(int); el.remove(); } }, 30); }
     function spawnPet() { const pet = document.getElementById('pet'); if (!pet || !pet.classList.contains('hidden')) return; pet.classList.remove('hidden'); pet.style.left = '-50px'; pet.style.top = (Math.random() * 60 + 20) + '%'; let pos = -50; const int = setInterval(() => { pos += 3; pet.style.left = pos + 'px'; if (pos > window.innerWidth) { clearInterval(int); pet.classList.add('hidden'); } }, 30); pet.onclick = () => { clearInterval(int); pet.classList.add('hidden'); stars += 50; totalStarsEarned += 50; updateUI(); saveGame(); showToast('✨ Питомец дал +50⭐!'); playBuySound(); }; }
     setInterval(spawnPet, 90000);
@@ -2274,6 +2275,10 @@ window.addEventListener('load', async () => {
                     </div>
                 </div>
                 <div class="admin-item">
+                    <span>Переворот реальности</span>
+                    <button id="admRealityFlipToggle" style="background:#888;">${activeAbuseEffects.includes('reality_flip') ? 'Отключить' : 'Запустить'}</button>
+                </div>
+                <div class="admin-item">
                     <span>Начать админ абьюз (радужный фон)</span>
                     <button id="admRainbowToggle" style="background:#888;">${activeAbuseEffects.includes('rainbow') ? 'Закончить' : 'Начать'}</button>
                 </div>
@@ -2323,6 +2328,11 @@ window.addEventListener('load', async () => {
                 document.getElementById('admTargetAmount').value = '';
             };
 
+            document.getElementById('admRealityFlipToggle').onclick = async () => {
+                const enable = !activeAbuseEffects.includes('reality_flip');
+                try { await toggleAbuseEffect('reality_flip', enable); await loadActiveAbuse(); renderAdminBody(); showToast(enable ? '🌀 Реальность перевёрнута!' : 'Реальность восстановлена.'); }
+                catch (error) { showToast('❌ ' + (error?.message || 'Не удалось изменить эффект.')); }
+            };
             document.getElementById('admRainbowToggle').onclick = async () => {
                 const enable = !activeAbuseEffects.includes('rainbow');
                 try {
@@ -2391,6 +2401,34 @@ window.addEventListener('load', async () => {
                 catch (error) { showToast('❌ ' + (error?.message || 'Ошибка переключения.')); }
             };
         }
+        else if (adminCurrentTab === 'events' || adminCurrentTab === 'history') {
+            body.innerHTML = '<div class="admin-center-head"><strong>' + (adminCurrentTab === 'events' ? 'Активные глобальные события' : 'История действий администратора') + '</strong><button id="adminCenterRefresh" type="button">Обновить</button></div><div id="adminCenterList" class="admin-center-list">Загрузка...</div>';
+            const list = document.getElementById('adminCenterList');
+            const loadAdminCenter = async () => {
+                list.textContent = 'Загрузка...';
+                try {
+                    const data = await callGameAdmin({ action: 'get_admin_data' });
+                    if (adminCurrentTab === 'events') {
+                        const events = data.active_events || [];
+                        if (!events.length) { list.textContent = 'Сейчас активных событий нет.'; return; }
+                        const labels = { rainbow: 'Радужный фон', global_failure: 'Глобальный сбой', digital_rain: 'Цифровой дождь', star_rain: 'Звёздный дождь', brain_dialogue: 'Речь мозга', global_announcement: 'Глобальное объявление', global_boss: 'Глобальный босс', reality_flip: 'Переворот реальности' };
+                        list.innerHTML = events.map(event => '<div class="admin-center-card"><strong>' + escapeHTML(labels[event.feature] || event.feature) + '</strong><span>Запустил: ' + escapeHTML(event.started_by_name || 'Неизвестно') + '</span><small>' + (event.created_at ? new Date(event.created_at).toLocaleString() : 'Время неизвестно') + '</small><button type="button" data-stop-event="' + escapeHTML(event.feature) + '">Остановить</button></div>').join('');
+                        list.querySelectorAll('[data-stop-event]').forEach(button => button.onclick = async () => {
+                            button.disabled = true;
+                            try { await toggleAbuseEffect(button.dataset.stopEvent, false); await loadActiveAbuse(); await loadAdminCenter(); showToast('Событие остановлено.'); }
+                            catch (error) { button.disabled = false; showToast('❌ ' + (error?.message || 'Ошибка остановки.')); }
+                        });
+                    } else {
+                        const history = data.history || [];
+                        if (!history.length) { list.textContent = 'История пока пустая.'; return; }
+                        const labels = { rainbow: 'Радужный фон', global_failure: 'Глобальный сбой', digital_rain: 'Цифровой дождь', star_rain: 'Звёздный дождь', brain_dialogue: 'Речь мозга', global_announcement: 'Глобальное объявление', global_boss: 'Глобальный босс', reality_flip: 'Переворот реальности', give_points: 'Выдача очков', give_stars: 'Выдача звёзд', dialogue: 'Речь мозга', spawn_global_boss: 'Запуск босса' };
+                        list.innerHTML = history.map(item => '<div class="admin-center-card"><strong>' + escapeHTML(labels[item.event_key] || item.event_label || item.event_key) + '</strong><span>Администратор: ' + escapeHTML(item.actor_name || 'Неизвестно') + '</span><small>' + (item.created_at ? new Date(item.created_at).toLocaleString() : '') + ' · ' + (item.action === 'started' ? 'Запущено' : item.action === 'stopped' ? 'Остановлено' : 'Команда') + '</small>' + (item.details ? '<p>' + escapeHTML(item.details) + '</p>' : '') + '</div>').join('');
+                    }
+                } catch (error) { list.textContent = 'Не удалось загрузить: ' + (error?.message || 'ошибка'); }
+            };
+            document.getElementById('adminCenterRefresh').onclick = loadAdminCenter;
+            loadAdminCenter();
+        }
     }
     // Скрытый второй способ открыть админ-панель: три быстрых нажатия на таймер перезагрузки.
     const reloadTimerElement = document.getElementById('reloadTimer');
@@ -2420,5 +2458,95 @@ window.addEventListener('load', async () => {
     document.getElementById('adminOverlay')?.addEventListener('click', (e) => { if (e.target.id === 'adminOverlay') document.getElementById('adminOverlay').classList.remove('show'); });
 
     applyTranslations(); loadGame(); checkDailyFact();
+
+    // ===== НЕЙРОСЕТЬ-КЛОН: локальный автоматический сбор очков =====
+    let neuralCloneLevel = Math.max(0, Number(localStorage.getItem('ngNeuralCloneLevel')) || 0);
+    function renderNeuralClone() {
+        const levelEl = document.getElementById('neuralCloneLevel');
+        const rateEl = document.getElementById('neuralCloneRate');
+        const upgradeBtn = document.getElementById('neuralCloneUpgrade');
+        if (levelEl) levelEl.textContent = String(neuralCloneLevel);
+        if (rateEl) rateEl.textContent = String(neuralCloneLevel * 5);
+        if (upgradeBtn) {
+            const cost = neuralCloneLevel === 0 ? 25000 : Math.floor(25000 * Math.pow(1.8, neuralCloneLevel));
+            upgradeBtn.textContent = neuralCloneLevel === 0 ? 'Создать клона — ' + formatNumber(cost) + ' 🧠' : 'Улучшить — ' + formatNumber(cost) + ' 🧠';
+            upgradeBtn.disabled = points < cost;
+        }
+    }
+    document.getElementById('neuralCloneBtn')?.addEventListener('click', () => {
+        renderNeuralClone();
+        document.getElementById('neuralCloneModal')?.classList.add('show');
+    });
+    document.getElementById('neuralCloneClose')?.addEventListener('click', () => document.getElementById('neuralCloneModal')?.classList.remove('show'));
+    document.getElementById('neuralCloneUpgrade')?.addEventListener('click', () => {
+        const cost = neuralCloneLevel === 0 ? 25000 : Math.floor(25000 * Math.pow(1.8, neuralCloneLevel));
+        if (points < cost) { showToast('Не хватает очков для клона.'); return; }
+        points -= cost; neuralCloneLevel++; localStorage.setItem('ngNeuralCloneLevel', String(neuralCloneLevel));
+        updateUI(); saveGame(); renderNeuralClone(); showToast('🧠 Нейросеть-клон улучшена!');
+    });
+    window.setInterval(() => {
+        if (neuralCloneLevel <= 0) return;
+        points += neuralCloneLevel * 5;
+        updateUI();
+        if (Date.now() % 5000 < 1000) saveGame();
+    }, 1000);
+
+    // ===== МИНИ-ИГРА «ПАМЯТЬ» =====
+    let memorySequence = [], memoryInput = [], memoryRound = 0, memoryLocked = false;
+    const memorySymbols = ['🧠','⚡','💎','⭐'];
+    function renderMemoryButtons() {
+        const grid = document.getElementById('memoryButtons');
+        if (!grid) return;
+        grid.innerHTML = memorySymbols.map((symbol,index) => '<button type="button" class="memory-symbol-btn" data-memory-index="' + index + '">' + symbol + '</button>').join('');
+        grid.querySelectorAll('[data-memory-index]').forEach(button => button.onclick = () => {
+            if (memoryLocked) return;
+            const index = Number(button.dataset.memoryIndex);
+            memoryInput.push(index);
+            if (memoryInput[memoryInput.length - 1] !== memorySequence[memoryInput.length - 1]) {
+                memoryLocked = true;
+                document.getElementById('memoryStatus').textContent = 'Не получилось. Нажми «Начать заново».';
+                document.getElementById('memoryRestart').hidden = false;
+                return;
+            }
+            if (memoryInput.length === memorySequence.length) {
+                if (memoryRound >= 3) {
+                    points += 5000; stars += 10; totalStarsEarned += 10; updateUI(); saveGame();
+                    document.getElementById('memoryStatus').textContent = 'Победа! Награда: +5 000 🧠 и +10 ⭐';
+                    document.getElementById('memoryRestart').hidden = false;
+                    memoryLocked = true;
+                } else {
+                    memoryRound++;
+                    memorySequence.push(Math.floor(Math.random() * memorySymbols.length));
+                    memoryInput = [];
+                    document.getElementById('memoryStatus').textContent = 'Раунд ' + memoryRound + '/3. Повтори последовательность.';
+                    window.setTimeout(showMemorySequence, 500);
+                }
+            }
+        });
+    }
+    function showMemorySequence() {
+        memoryLocked = true;
+        const status = document.getElementById('memoryStatus');
+        status.textContent = 'Запоминай последовательность...';
+        const buttons = [...document.querySelectorAll('#memoryButtons [data-memory-index]')];
+        memorySequence.forEach((value,index) => window.setTimeout(() => {
+            buttons.forEach(button => button.classList.remove('memory-highlight'));
+            buttons[value]?.classList.add('memory-highlight');
+            if (index === memorySequence.length - 1) window.setTimeout(() => {
+                buttons.forEach(button => button.classList.remove('memory-highlight'));
+                memoryLocked = false;
+                status.textContent = 'Твой ход!';
+            }, 700);
+        }, index * 850));
+    }
+    function startMemoryGame() {
+        memoryRound = 1; memoryInput = []; memorySequence = [Math.floor(Math.random() * memorySymbols.length),Math.floor(Math.random() * memorySymbols.length),Math.floor(Math.random() * memorySymbols.length)];
+        memoryLocked = true; document.getElementById('memoryRestart').hidden = true;
+        renderMemoryButtons();
+        document.getElementById('memoryStatus').textContent = 'Раунд 1/3. Повтори последовательность.';
+        showMemorySequence();
+    }
+    document.getElementById('memoryGameBtn')?.addEventListener('click', () => { document.getElementById('memoryGameModal')?.classList.add('show'); startMemoryGame(); });
+    document.getElementById('memoryGameClose')?.addEventListener('click', () => document.getElementById('memoryGameModal')?.classList.remove('show'));
     loadActiveAbuse();
 });
