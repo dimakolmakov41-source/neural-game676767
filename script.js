@@ -921,7 +921,7 @@ window.addEventListener('load', async () => {
         body.classList.toggle('bg-global-failure', activeAbuseEffects.includes('global_failure'));
         if (activeAbuseEffects.includes('digital_rain')) startDigitalRain();
         else stopDigitalRain();
-        if (activeAbuseEffects.includes('star_rain')) { const rawStartedAt = Number(state.star_rain); const startedAt = Number.isFinite(rawStartedAt) && rawStartedAt > 0 ? rawStartedAt : Date.now(); startStarRain(false, startedAt); }
+        if (activeAbuseEffects.includes('star_rain')) { const startedAt = Number(state.star_rain); if (Number.isFinite(startedAt) && startedAt > 0) startStarRain(false, startedAt); else stopStarRain(); }
         else stopStarRain();
         if (activeAbuseEffects.includes('brain_dialogue') && state.brain_dialogue) showBrainSpeech(state.brain_dialogue, true);
         else if (!activeAbuseEffects.includes('brain_dialogue')) {
