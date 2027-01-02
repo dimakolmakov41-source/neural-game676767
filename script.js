@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
-const GAME_VERSION = "7.0.5";
+const GAME_VERSION = "7.0.6";
 const SAVE_KEY = "neuralEvoSave";
 const ENABLE_HTML_PROTECTION = true; // <--- TRUE / FALSE (Включить / Выключить защиту)
 const SUPABASE_URL = 'https://kbkmueilgjmintuwkfzv.supabase.co';
@@ -1409,13 +1409,26 @@ window.addEventListener('load', async () => {
     function renderShopStars() { const container = document.getElementById('shopStars'); if (!container) return; let html = ''; EXCHANGES.forEach(ex => { html += `<div class="${ex.disabled ? 'exchange-item disabled' : 'exchange-item'}" data-ex="${ex.id}">${ex.disabled ? t('soon') : ex.label}</div>`; }); container.innerHTML = html; document.querySelectorAll('#shopStars .exchange-item').forEach(el => { const ex = EXCHANGES.find(e => e.id === el.dataset.ex); if (ex && !ex.disabled) el.addEventListener('click', () => doExchange(ex)); else el.addEventListener('click', () => showToast(t('soon_feature'))); }); }
     function doExchange(ex) { if (ex.type === 'starsToPoints') { if (stars < ex.cost) { showToast(`❌ ${t('need_stars')} ${ex.cost}⭐`); return; } stars -= ex.cost; points += ex.reward; updateUI(); saveGame(); showToast(`✅ -${ex.cost}⭐ → +${formatNumber(ex.reward)}🧠`); } else { if (points < ex.cost) { showToast(`❌ ${t('need_points')} ${formatNumber(ex.cost)}🧠`); return; } points -= ex.cost; stars += ex.reward; totalStarsEarned += ex.reward; updateUI(); saveGame(); showToast(`✅ -${formatNumber(ex.cost)}🧠 → +${ex.reward}⭐`); } playBuySound(); }
 
+    async function renderShopRewards() {
+        const box=document.getElementById('shopRewards'); if(!box) return;
+        box.innerHTML='Загрузка подарков...';
+        try {
+            const data=await callGameAdmin({action:'get_available_gifts'});
+            const gifts=data.gifts||[];
+            if(!gifts.length){box.textContent='Пока нет глобальных подарков.';return;}
+            box.innerHTML=gifts.map(g=>'<div class="shop-item"><strong>🎁 '+escapeHTML(g.title)+'</strong><div>'+escapeHTML(g.message||'')+'</div><div>'+escapeHTML(JSON.stringify(g.rewards))+'</div><button type="button" data-claim-gift="'+g.id+'">Получить</button></div>').join('');
+            box.querySelectorAll('[data-claim-gift]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;try{const result=await callGameAdmin({action:'claim_global_gift',gift_id:Number(btn.dataset.claimGift),player_id:playerId});applyServerReward(result.rewards);btn.textContent='Получено ✓';showToast('🎁 Подарок получен! '+(result.message||''));}catch(e){btn.disabled=false;showToast('❌ '+(e.message||'Не удалось получить подарок.'));}});
+        } catch(error) { box.textContent='Не удалось загрузить подарки: '+(error.message||'ошибка'); }
+    }
+
     function switchShopTab(tab) {
-        const tn = document.querySelector('.shop-tab[data-tab="neurons"]'), th = document.querySelector('.shop-tab[data-tab="helpers"]'), ts = document.querySelector('.shop-tab[data-tab="stars"]'), tk = document.querySelector('.shop-tab[data-tab="skins"]');
-        const ln = document.getElementById('shopNeurons'), lh = document.getElementById('shopHelpers'), ls = document.getElementById('shopStars'), lk = document.getElementById('shopSkins'), bb = document.getElementById('buyAllBtn');
-        [tn, th, ts, tk].forEach(t2 => t2?.classList.remove('active')); [ln, lh, ls, lk].forEach(l => { if (l) l.style.display = 'none'; }); if (bb) bb.style.display = 'none';
+        const tn = document.querySelector('.shop-tab[data-tab="neurons"]'), th = document.querySelector('.shop-tab[data-tab="helpers"]'), ts = document.querySelector('.shop-tab[data-tab="stars"]'), tk = document.querySelector('.shop-tab[data-tab="skins"]'), tr = document.querySelector('.shop-tab[data-tab="rewards"]');
+        const ln = document.getElementById('shopNeurons'), lh = document.getElementById('shopHelpers'), ls = document.getElementById('shopStars'), lk = document.getElementById('shopSkins'), lr = document.getElementById('shopRewards'), bb = document.getElementById('buyAllBtn');
+        [tn, th, ts, tk, tr].forEach(t2 => t2?.classList.remove('active')); [ln, lh, ls, lk, lr].forEach(l => { if (l) l.style.display = 'none'; }); if (bb) bb.style.display = 'none';
         if (tab === 'helpers') { th?.classList.add('active'); if (lh) lh.style.display = 'block'; renderShopHelpers(); }
         else if (tab === 'stars') { ts?.classList.add('active'); if (ls) ls.style.display = 'block'; renderShopStars(); }
         else if (tab === 'skins') { tk?.classList.add('active'); if (lk) lk.style.display = 'block'; renderShopSkins(); }
+        else if (tab === 'rewards') { tr?.classList.add('active'); if (lr) lr.style.display = 'block'; renderShopRewards(); }
         else { tn?.classList.add('active'); if (ln) ln.style.display = 'block'; if (bb) bb.style.display = ''; renderShopNeurons(); }
     }
 
@@ -2150,10 +2163,28 @@ window.addEventListener('load', async () => {
     const fullscreenBtn = document.getElementById('fullscreenBtn');
     if (fullscreenBtn) { fullscreenBtn.addEventListener('click', () => { const el = document.documentElement; const isFull = document.fullscreenElement || document.webkitFullscreenElement; if (!isFull) { if (el.requestFullscreen) el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); fullscreenBtn.innerText = t('off'); showToast("⛶ " + t('fullscreen')); } else { if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen(); fullscreenBtn.innerText = t('on'); showToast("⛶ " + t('fullscreen')); } }); }
 
-    const promoCodes = {}; for (let i = 1; i <= 100; i++) promoCodes[`code${i}`] = { points: 100 + i * 5, stars: 1 + Math.floor(i / 10) };
-    promoCodes['dima'] = { points: 500, stars: 10 }; promoCodes['dima god'] = { points: 5000, stars: 100 }; promoCodes['start'] = { points: 100, stars: 5 }; promoCodes['neural'] = { points: 1000, stars: 50 }; promoCodes['evolution'] = { points: 2000, stars: 100 }; promoCodes['prestige'] = { points: 10000, stars: 200 }; promoCodes['legend'] = { points: 20000, stars: 500 }; promoCodes['pass8'] = { points: 8000, stars: 80 }; promoCodes['pass9'] = { points: 10000, stars: 100 }; promoCodes['halloween'] = { points: 6666, stars: 66 }; promoCodes['newyear'] = { points: 7777, stars: 77 }; promoCodes['robot'] = { points: 9999, stars: 99 }; promoCodes['hacker'] = { points: 11111, stars: 111 }; promoCodes['pumpkin'] = { points: 8888, stars: 88 }; promoCodes['birthday'] = { points: 17000, stars: 170 }; promoCodes['march8'] = { points: 8000, stars: 80 }; promoCodes['beta16'] = { points: 2500, stars: 25 }; promoCodes['neural2026'] = { points: 5000, stars: 50 };
-
-    document.getElementById('activatePromoBtn')?.addEventListener('click', () => { const code = document.getElementById('promoInput').value.toLowerCase().trim(); if (promoCodes[code]) { const promo = promoCodes[code]; points += promo.points; stars += promo.stars; totalStarsEarned += promo.stars; updateUI(); saveGame(); showToast(t('promo_ok')); document.getElementById('promoInput').value = ''; document.getElementById('promoModal').classList.remove('show'); } else showToast(t('promo_bad')); });
+    function applyServerReward(reward) {
+        if (!reward || typeof reward !== 'object') return false;
+        if (Number.isFinite(Number(reward.points))) points += Number(reward.points);
+        if (Number.isFinite(Number(reward.stars))) { stars += Number(reward.stars); totalStarsEarned += Number(reward.stars); }
+        if (Number.isFinite(Number(reward.data_crystals))) dataCrystals += Number(reward.data_crystals);
+        updateUI(); saveGame(); return true;
+    }
+    document.getElementById('activatePromoBtn')?.addEventListener('click', async () => {
+        const input = document.getElementById('promoInput');
+        const code = String(input?.value || '').trim().toLowerCase();
+        if (!code) { showToast(t('promo_bad')); return; }
+        const button = document.getElementById('activatePromoBtn');
+        button.disabled = true;
+        try {
+            const result = await callGameAdmin({ action: 'redeem_promo', code, player_id: playerId });
+            applyServerReward(result.reward);
+            showToast('🎫 Промокод активирован!');
+            input.value = '';
+            document.getElementById('promoModal').classList.remove('show');
+        } catch (error) { showToast('❌ ' + (error?.message || 'Промокод не сработал.')); }
+        finally { button.disabled = false; }
+    });
     document.getElementById('soundToggleBtn')?.addEventListener('click', () => { currentSoundProfile = (currentSoundProfile + 1) % soundProfiles.length; localStorage.setItem('currentSoundProfile', currentSoundProfile); document.getElementById('soundToggleBtn').innerText = `${t('sound_toggle')} (${soundProfiles[currentSoundProfile].name})`; playClickSound(); saveGame(); showToast(`🔊 ${soundProfiles[currentSoundProfile].name}`); });
     const soundButton = document.getElementById('soundToggleBtn');
     if (soundButton) soundButton.innerText = `${t('sound_toggle')} (${soundProfiles[currentSoundProfile].name})`;
@@ -2400,6 +2431,39 @@ window.addEventListener('load', async () => {
                 try { await toggleAbuseEffect('global_boss', enable); await loadActiveAbuse(); renderAdminBody(); showToast(enable ? 'Босс запущен!' : 'Босс остановлен.'); }
                 catch (error) { showToast('❌ ' + (error?.message || 'Ошибка переключения.')); }
             };
+        }
+        else if (adminCurrentTab === 'promos') {
+            body.innerHTML = '<div class="admin-item"><span>Новый промокод</span><input id="admPromoCode" class="admin-input" placeholder="CODE"></div><div id="admPromoRewards"></div><div class="admin-item"><span>Лимит активаций (пусто — без лимита)</span><input id="admPromoLimit" class="admin-input" type="number" min="1" placeholder="∞"></div><button id="admCreatePromo" class="admin-action-btn">Создать промокод</button><div id="admPromoList">Загрузка...</div>';
+            const rewardsBox = document.getElementById('admPromoRewards');
+            const load = async () => {
+                const catalog = await callGameAdmin({ action: 'get_reward_catalog' });
+                rewardsBox.innerHTML = (catalog.rewards || []).map(r => '<div class="admin-item"><span>' + escapeHTML(r.icon) + ' ' + escapeHTML(r.label) + '</span><input class="admin-input" type="number" min="0" data-reward-key="' + escapeHTML(r.reward_key) + '" placeholder="0"></div>').join('');
+                const data = await callGameAdmin({ action: 'list_promos' });
+                const list = document.getElementById('admPromoList');
+                list.innerHTML = (data.promos || []).map(p => '<div class="admin-item"><span>' + escapeHTML(p.code) + ' · ' + escapeHTML(JSON.stringify(p.reward)) + '</span><button data-promo-id="' + p.id + '" data-enabled="' + p.enabled + '">' + (p.enabled ? 'Отключить' : 'Включить') + '</button></div>').join('') || 'Промокодов пока нет.';
+                list.querySelectorAll('[data-promo-id]').forEach(btn => btn.onclick = async () => { btn.disabled = true; try { await callGameAdmin({ action:'set_promo_enabled', id:Number(btn.dataset.promoId), enabled:btn.dataset.enabled !== 'true' }); await load(); } catch(e) { showToast('❌ '+e.message); btn.disabled=false; } });
+            };
+            document.getElementById('admCreatePromo').onclick = async () => {
+                const reward = {}; rewardsBox.querySelectorAll('[data-reward-key]').forEach(input => { const n=Number(input.value); if(n>0) reward[input.dataset.rewardKey]=n; });
+                const button=document.getElementById('admCreatePromo'); button.disabled=true;
+                try { await callGameAdmin({ action:'create_promo', code:document.getElementById('admPromoCode').value, reward, max_uses:document.getElementById('admPromoLimit').value || null }); showToast('✅ Промокод создан в Supabase.'); await load(); }
+                catch(e) { showToast('❌ '+(e.message||'Ошибка')); } finally { button.disabled=false; }
+            };
+            load().catch(e => { document.getElementById('admPromoList').textContent='Ошибка: '+e.message; });
+        }
+        else if (adminCurrentTab === 'gifts') {
+            body.innerHTML = '<div class="admin-item"><span>Название подарка</span><input id="admGiftTitle" class="admin-input" placeholder="Подарок всем"></div><div class="admin-item"><span>Сообщение игрокам</span><input id="admGiftMessage" class="admin-input" placeholder="Спасибо за игру!"></div><div id="admGiftRewards"></div><button id="admCreateGift" class="admin-action-btn">Отправить подарок всем</button><div id="admGiftList">Загрузка...</div>';
+            const rewardsBox=document.getElementById('admGiftRewards');
+            const load=async()=>{ const catalog=await callGameAdmin({action:'get_reward_catalog'}); rewardsBox.innerHTML=(catalog.rewards||[]).map(r=>'<div class="admin-item"><span>'+escapeHTML(r.icon)+' '+escapeHTML(r.label)+'</span><input class="admin-input" type="number" min="0" data-reward-key="'+escapeHTML(r.reward_key)+'" placeholder="0"></div>').join(''); const data=await callGameAdmin({action:'list_global_gifts'}); const list=document.getElementById('admGiftList'); list.innerHTML=(data.gifts||[]).map(g=>'<div class="admin-item"><span>'+escapeHTML(g.title)+' · '+escapeHTML(JSON.stringify(g.rewards))+'</span><button data-gift-id="'+g.id+'" data-enabled="'+g.enabled+'">'+(g.enabled?'Отключить':'Включить')+'</button></div>').join('')||'Подарков пока нет.'; list.querySelectorAll('[data-gift-id]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;try{await callGameAdmin({action:'set_gift_enabled',id:Number(btn.dataset.giftId),enabled:btn.dataset.enabled!=='true'});await load();}catch(e){showToast('❌ '+e.message);btn.disabled=false;}});};
+            document.getElementById('admCreateGift').onclick=async()=>{const rewards={};rewardsBox.querySelectorAll('[data-reward-key]').forEach(input=>{const n=Number(input.value);if(n>0)rewards[input.dataset.rewardKey]=n;});const btn=document.getElementById('admCreateGift');btn.disabled=true;try{await callGameAdmin({action:'create_global_gift',title:document.getElementById('admGiftTitle').value,message:document.getElementById('admGiftMessage').value,rewards});showToast('🎁 Глобальный подарок опубликован!');await load();}catch(e){showToast('❌ '+(e.message||'Ошибка'));}finally{btn.disabled=false;}};
+            load().catch(e=>{document.getElementById('admGiftList').textContent='Ошибка: '+e.message;});
+        }
+        else if (adminCurrentTab === 'bosses') {
+            body.innerHTML = '<div class="admin-item"><span>Секретный босс</span><button id="admBossStart">Запустить</button><button id="admBossStop">Остановить</button></div><div id="admBossStatus">Загрузка...</div>';
+            const refresh=async()=>{const data=await callGameAdmin({action:'get_admin_data'});const active=(data.active_events||[]).some(e=>e.feature==='global_boss');document.getElementById('admBossStatus').textContent=active?'Босс сейчас активен.':'Босс сейчас не активен.';};
+            document.getElementById('admBossStart').onclick=async()=>{try{await callGameAdmin({action:'boss_control',enabled:true});await refresh();showToast('🐛 Босс запущен.');}catch(e){showToast('❌ '+e.message);}};
+            document.getElementById('admBossStop').onclick=async()=>{try{await callGameAdmin({action:'boss_control',enabled:false});await refresh();showToast('Босс остановлен.');}catch(e){showToast('❌ '+e.message);}};
+            refresh().catch(e=>{document.getElementById('admBossStatus').textContent='Ошибка: '+e.message;});
         }
         else if (adminCurrentTab === 'events' || adminCurrentTab === 'history') {
             body.innerHTML = '<div class="admin-center-head"><strong>' + (adminCurrentTab === 'events' ? 'Активные глобальные события' : 'История действий администратора') + '</strong><button id="adminCenterRefresh" type="button">Обновить</button></div><div id="adminCenterList" class="admin-center-list">Загрузка...</div>';
