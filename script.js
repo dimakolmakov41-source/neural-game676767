@@ -2085,7 +2085,6 @@ window.addEventListener('load', async () => {
             best: [
                 neuralProduct('Буст ×5','⚡','Временное усиление кликов за звёзды',formatNumber(BOOST_PRICE)+' ⭐','green',()=>buyBoost(),isBoostActive()),
                 neuralProduct('Автокликер','🤖','Автоматически нажимает за тебя',formatNumber(AUTOCLICKER_PRICE)+' ⭐','purple',()=>buyAutoclicker(),autoclickerBought),
-                neuralProduct('Помощники','👷','Пассивный доход каждую секунду','ОТКРЫТЬ','gold',()=>{closeNeuralShop();document.getElementById('shopPanel')?.classList.add('show');switchShopTab('helpers');})
             ],
             premium: [],
             crystals: [
@@ -2107,7 +2106,6 @@ window.addEventListener('load', async () => {
                 neuralProduct('Автокликер','🤖','Автоматические нажатия',formatNumber(AUTOCLICKER_PRICE)+' ⭐','purple',()=>buyAutoclicker(),autoclickerBought)
             ],
             special: [
-                neuralProduct('Обмен валюты','💱','Обменивай очки и звёзды','ОТКРЫТЬ','blue',()=>{closeNeuralShop();document.getElementById('shopPanel')?.classList.add('show');switchShopTab('stars');}),
                 neuralProduct('Ежедневный подарок','🎁','Забери ежедневную награду','ЗАБРАТЬ','gold',()=>claimDailyGift(),!canGetDailyGift())
             ]
         };
@@ -2127,6 +2125,8 @@ window.addEventListener('load', async () => {
             grid.querySelectorAll('[data-network-buy]').forEach(btn=>btn.addEventListener('click',()=>{const index=Number(btn.dataset.networkBuy);buyUpgrade(index);if(upgrades[index]?.purchased===true)renderNeuralShop();}));
             return;
         }
+        if (neuralShopCategory === 'helpers') { grid.innerHTML='<div id="shopHelpers" class="shop-list"></div>'; renderShopHelpers(); return; }
+        if (neuralShopCategory === 'rewards') { grid.innerHTML='<div id="shopRewards" class="shop-list"></div>'; renderShopRewards(); return; }
         if (neuralShopCategory === 'premium') { grid.innerHTML='<div class="neural-coming-soon"><div>👑</div><h2>СКОРО</h2><p>Новые премиальные товары появятся здесь!</p></div>'; return; }
         grid.innerHTML=neuralShopProducts(neuralShopCategory).map((p,i)=>'<article class="neural-product '+p.color+'"><h3>'+escapeHTML(p.title)+'</h3><div class="product-icon">'+p.icon+'</div><p>'+escapeHTML(p.desc)+'</p><button type="button" data-product-index="'+i+'" '+(p.disabled?'disabled':'')+'>'+escapeHTML(String(p.price))+'</button></article>').join('');
         grid.querySelectorAll('button[data-product-index]').forEach(btn=>btn.addEventListener('click',()=>{const product=neuralShopProducts(neuralShopCategory)[Number(btn.dataset.productIndex)];if(product&&!product.disabled){product.action();refreshNeuralShopBalances();if(neuralShopModal?.classList.contains('show'))renderNeuralShop();}}));
