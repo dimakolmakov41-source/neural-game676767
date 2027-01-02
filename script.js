@@ -1013,6 +1013,7 @@ window.addEventListener('load', async () => {
                 if (cmd.command_type === 'global_announcement') { if (!activeAbuseEffects.includes('global_announcement')) activeAbuseEffects.push('global_announcement'); showGlobalAnnouncement(cmd.payload, true); }
                 // Голосование отключено в тестовой сборке.
                 if (cmd.command_type === 'spawn_global_boss') { if (!activeAbuseEffects.includes('global_boss')) activeAbuseEffects.push('global_boss'); spawnBoss(true); showToast(t('global_boss_spawned')); }
+                if (cmd.command_type === 'stop_global_boss') { bossActive = false; document.getElementById('bossOverlay')?.classList.remove('show'); activeAbuseEffects = activeAbuseEffects.filter(feature => feature !== 'global_boss'); showToast('Босс остановлен администратором.'); }
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'active_abuse' }, () => {
                 loadActiveAbuse();
