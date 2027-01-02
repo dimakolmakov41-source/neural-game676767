@@ -933,9 +933,9 @@ window.addEventListener('load', async () => {
         }
         if (activeAbuseEffects.includes('global_announcement') && state.global_announcement) showGlobalAnnouncement(state.global_announcement, true);
         else if (!activeAbuseEffects.includes('global_announcement')) document.getElementById('globalAnnouncementNotice')?.remove();
-        if (activeAbuseEffects.includes('global_boss')) {
-            if (!bossActive) spawnBoss(true);
-        } else if (bossActive) {
+        // Глобальный босс — разовое событие: не восстанавливаем его из active_abuse
+        // при загрузке страницы. Его запуск выполняется отдельной admin-командой.
+        if (!activeAbuseEffects.includes('global_boss') && bossActive) {
             bossActive = false;
             document.getElementById('bossOverlay')?.classList.remove('show');
         }
