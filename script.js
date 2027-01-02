@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
-const GAME_VERSION = "7.0.6";
+const GAME_VERSION = '7.0.61';
 const SAVE_KEY = "neuralEvoSave";
 const ENABLE_HTML_PROTECTION = true; // <--- TRUE / FALSE (Включить / Выключить защиту)
 const SUPABASE_URL = 'https://kbkmueilgjmintuwkfzv.supabase.co';
@@ -1426,7 +1426,11 @@ window.addEventListener('load', async () => {
             const data=await callGameAdmin({action:'get_available_gifts'});
             const gifts=data.gifts||[];
             if(!gifts.length){box.textContent='Пока нет глобальных подарков.';return;}
-            box.innerHTML=gifts.map(g=>'<div class="shop-item"><strong>🎁 '+escapeHTML(g.title)+'</strong><div>'+escapeHTML(g.message||'')+'</div><div>'+escapeHTML(JSON.stringify(g.rewards))+'</div><button type="button" data-claim-gift="'+g.id+'">Получить</button></div>').join('');
+            const rewardLabels = { points: '🧠 Очки', stars: '⭐ Звёзды', data_crystals: '💠 Data Crystals' };
+            box.innerHTML=gifts.map(g=>{
+                const rewardItems = Object.entries(g.rewards || {}).filter(([key,value]) => Number(value)>0).map(([key,value])=>'<span class="neural-reward-chip">'+(rewardLabels[key]||escapeHTML(key))+': <b>+'+formatNumber(Number(value))+'</b></span>').join('');
+                return '<article class="neural-reward-card"><div class="neural-reward-title">🎁 '+escapeHTML(g.title)+'</div><p>'+escapeHTML(g.message||'')+'</p><div class="neural-reward-values">'+rewardItems+'</div><button type="button" class="neural-reward-claim" data-claim-gift="'+g.id+'">🎁 ПОЛУЧИТЬ</button></article>';
+            }).join('');
             box.querySelectorAll('[data-claim-gift]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;try{const result=await callGameAdmin({action:'claim_global_gift',gift_id:Number(btn.dataset.claimGift),player_id:playerId});applyServerReward(result.rewards);btn.textContent='Получено ✓';showToast('🎁 Подарок получен! '+(result.message||''));}catch(e){btn.disabled=false;showToast('❌ '+(e.message||'Не удалось получить подарок.'));}});
         } catch(error) { box.textContent='Не удалось загрузить подарки: '+(error.message||'ошибка'); }
     }
@@ -2107,6 +2111,7 @@ window.addEventListener('load', async () => {
                 neuralProduct('Автокликер','🤖','Автоматические нажатия',formatNumber(AUTOCLICKER_PRICE)+' ⭐','purple',()=>buyAutoclicker(),autoclickerBought)
             ],
             special: [
+                ...EXCHANGES.filter(ex => !ex.disabled).map(ex => neuralProduct('Обмен валюты','💱',ex.label,'ОБМЕНЯТЬ','gold',()=>doExchange(ex))),
                 neuralProduct('Ежедневный подарок','🎁','Забери ежедневную награду','ЗАБРАТЬ','gold',()=>claimDailyGift(),!canGetDailyGift())
             ]
         };
@@ -2126,8 +2131,21 @@ window.addEventListener('load', async () => {
             grid.querySelectorAll('[data-network-buy]').forEach(btn=>btn.addEventListener('click',()=>{const index=Number(btn.dataset.networkBuy);buyUpgrade(index);if(upgrades[index]?.purchased===true)renderNeuralShop();}));
             return;
         }
-        if (neuralShopCategory === 'helpers') { grid.innerHTML='<div id="shopHelpers" class="shop-list"></div>'; renderShopHelpers(); return; }
-        if (neuralShopCategory === 'rewards') { grid.innerHTML='<div id="shopRewards" class="shop-list"></div>'; renderShopRewards(); return; }
+        if (neuralShopCategory === 'helpers') {
+            grid.innerHTML = helpers.map(h => {
+                const price = h.bought ? Math.floor(h.basePrice * 1.5 * h.level) : h.basePrice;
+                return '<article class="neural-product gold"><h3>'+escapeHTML(h.name)+'</h3><div class="product-icon">'+h.emoji+'</div><p>'+(h.bought ? '+'+formatNumber(h.power*h.level)+' кликов/сек · уровень '+h.level : '+'+formatNumber(h.power)+' кликов/сек')+'</p><button type="button" data-helper-id="'+h.id+'">'+(h.bought ? 'УЛУЧШИТЬ · '+formatNumber(price)+' 🧠' : 'КУПИТЬ · '+formatNumber(price)+' 🧠')+'</button></article>';
+            }).join('');
+            grid.querySelectorAll('[data-helper-id]').forEach(btn => btn.addEventListener('click', () => {
+                const helper = helpers.find(h => h.id === Number(btn.dataset.helperId));
+                if (!helper) return;
+                const price = helper.bought ? Math.floor(helper.basePrice * 1.5 * helper.level) : helper.basePrice;
+                if (points < price) { showToast(t('not_enough')); return; }
+                points -= price; helper.bought = true; if (helper.level < 1) helper.level = 1; else helper.level++; updateUI(); saveGame(); renderNeuralShop(); showToast('✅ Помощник улучшен!');
+            }));
+            return;
+        }
+        if (neuralShopCategory === 'rewards') { grid.innerHTML='<div id="shopRewards" class="neural-rewards-list"></div>'; renderShopRewards(); return; }
         if (neuralShopCategory === 'premium') { grid.innerHTML='<div class="neural-coming-soon"><div>👑</div><h2>СКОРО</h2><p>Новые премиальные товары появятся здесь!</p></div>'; return; }
         grid.innerHTML=neuralShopProducts(neuralShopCategory).map((p,i)=>'<article class="neural-product '+p.color+'"><h3>'+escapeHTML(p.title)+'</h3><div class="product-icon">'+p.icon+'</div><p>'+escapeHTML(p.desc)+'</p><button type="button" data-product-index="'+i+'" '+(p.disabled?'disabled':'')+'>'+escapeHTML(String(p.price))+'</button></article>').join('');
         grid.querySelectorAll('button[data-product-index]').forEach(btn=>btn.addEventListener('click',()=>{const product=neuralShopProducts(neuralShopCategory)[Number(btn.dataset.productIndex)];if(product&&!product.disabled){product.action();refreshNeuralShopBalances();if(neuralShopModal?.classList.contains('show'))renderNeuralShop();}}));
