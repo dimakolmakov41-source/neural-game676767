@@ -1984,3 +1984,15 @@ body.reality-flip { transform: rotate(180deg); transform-origin: center center; 
 
 .admin-promo-actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 18px}
 .admin-promo-actions button{flex:1 1 190px}
+
+/* Fix: every button-color theme also styles modal/settings buttons */
+body.btn-green .modal-btn, body.btn-green .color-btn,
+body.btn-red .modal-btn, body.btn-red .color-btn,
+body.btn-purple .modal-btn, body.btn-purple .color-btn,
+body.btn-gold .modal-btn, body.btn-gold .color-btn {
+  background: inherit;
+}
+body.btn-green .modal-btn {background:linear-gradient(145deg,#2e7d32,#1a5a20);border-color:#66cc66;color:#fff}
+body.btn-red .modal-btn {background:linear-gradient(145deg,#aa2222,#661111);border-color:#ff6666;color:#fff}
+body.btn-purple .modal-btn {background:linear-gradient(145deg,#8c5cd4,#5a3b8e);border-color:#c8a0ff;color:#fff}
+body.btn-gold .modal-btn {background:linear-gradient(145deg,#ffd966,#cc8800);border-color:#ffee66;color:#1a1a2e}
