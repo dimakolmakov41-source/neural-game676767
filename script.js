@@ -2251,8 +2251,7 @@ window.addEventListener('load', async () => {
                 visibilityButton.onclick = async () => {
                     visibilityButton.disabled = true;
                     try {
-                        const { error: saveError } = await supabaseClient.from('admin_settings').update({ show_admin_button: !enabled }).eq('id', 1);
-                        if (saveError) throw saveError;
+                        await callGameAdmin({ action: 'set_admin_button_visibility', enabled: !enabled });
                         await loadVisibility();
                         showToast(!enabled ? 'Кнопка «Админ панель» показана в игре.' : 'Кнопка «Админ панель» скрыта.');
                     } catch (error) { showToast('Не удалось сохранить настройку: ' + (error?.message || 'ошибка')); }
