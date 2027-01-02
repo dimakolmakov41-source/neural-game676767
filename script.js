@@ -2085,6 +2085,7 @@ window.addEventListener('load', async () => {
             best: [
                 neuralProduct('Буст ×5','⚡','Временное усиление кликов за звёзды',formatNumber(BOOST_PRICE)+' ⭐','green',()=>buyBoost(),isBoostActive()),
                 neuralProduct('Автокликер','🤖','Автоматически нажимает за тебя',formatNumber(AUTOCLICKER_PRICE)+' ⭐','purple',()=>buyAutoclicker(),autoclickerBought),
+                neuralProduct('Помощники','👷','Пассивный доход каждую секунду','ОТКРЫТЬ','gold',()=>{neuralShopCategory='helpers';renderNeuralShop();})
             ],
             premium: [],
             crystals: [
