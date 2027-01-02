@@ -1843,3 +1843,64 @@ body.bg-birthday {
     border-radius: 50% !important;
     background: #000 !important;
 }
+
+
+/* Global failure extras: RGB split, digital static and brief UI distortion.
+   All layers are scoped to bg-global-failure and disappear when the effect is stopped. */
+body.bg-global-failure .game-container {
+    position: relative;
+    isolation: isolate;
+    animation: globalFailureShake 2.8s steps(1, end) infinite, globalFailureUiWarp 3.4s steps(1, end) infinite;
+}
+body.bg-global-failure .game-container::before,
+body.bg-global-failure .game-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: 99970;
+}
+body.bg-global-failure .game-container::before {
+    background:
+        repeating-linear-gradient(90deg, transparent 0 3px, rgba(0,255,255,.09) 4px, transparent 5px 9px),
+        repeating-linear-gradient(0deg, rgba(255,0,65,.05) 0 1px, transparent 1px 4px);
+    mix-blend-mode: screen;
+    opacity: .7;
+    animation: globalFailureRgb 1.15s steps(2, end) infinite;
+}
+body.bg-global-failure .game-container::after {
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,.28) 0 1px, transparent 2px),
+        radial-gradient(circle at 73% 62%, rgba(0,255,255,.22) 0 1px, transparent 2px),
+        repeating-linear-gradient(0deg, transparent 0 7px, rgba(255,255,255,.035) 8px, transparent 9px 13px);
+    background-size: 47px 53px, 61px 59px, 100% 100%;
+    opacity: .42;
+    mix-blend-mode: screen;
+    animation: globalFailureNoise .18s steps(2, end) infinite;
+}
+@keyframes globalFailureRgb {
+    0%, 100% { transform: translate(0,0); clip-path: inset(0); }
+    20% { transform: translate(2px,0); clip-path: inset(8% 0 72% 0); }
+    45% { transform: translate(-2px,1px); clip-path: inset(42% 0 38% 0); }
+    70% { transform: translate(1px,-1px); clip-path: inset(76% 0 8% 0); }
+}
+@keyframes globalFailureNoise {
+    0% { transform: translate(0,0); opacity: .25; }
+    25% { transform: translate(2px,-1px); opacity: .5; }
+    50% { transform: translate(-1px,1px); opacity: .32; }
+    75% { transform: translate(1px,2px); opacity: .48; }
+}
+@keyframes globalFailureUiWarp {
+    0%, 87%, 100% { filter: none; }
+    89% { filter: hue-rotate(24deg) saturate(1.35); }
+    91% { filter: contrast(1.2) saturate(.8); }
+    93% { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.bg-global-failure .game-container,
+    body.bg-global-failure .game-container::before,
+    body.bg-global-failure .game-container::after {
+        animation: none;
+    }
+}
