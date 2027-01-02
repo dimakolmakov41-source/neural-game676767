@@ -1981,3 +1981,6 @@ body.reality-flip { transform: rotate(180deg); transform-origin: center center; 
 #adminOverlay .admin-panel .admin-center-card button:hover {box-shadow:0 4px 0 #67132b,0 0 18px #ff8099aa}
 #adminOverlay .admin-panel .admin-item {gap:12px}
 #adminOverlay .admin-panel .admin-item button {flex:0 0 auto}
+
+.admin-promo-actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 18px}
+.admin-promo-actions button{flex:1 1 190px}
