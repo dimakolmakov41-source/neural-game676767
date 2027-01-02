@@ -2141,7 +2141,7 @@ window.addEventListener('load', async () => {
                 if (!helper) return;
                 const price = helper.bought ? Math.floor(helper.basePrice * 1.5 * helper.level) : helper.basePrice;
                 if (points < price) { showToast(t('not_enough')); return; }
-                points -= price; helper.bought = true; if (helper.level < 1) helper.level = 1; else helper.level++; updateUI(); saveGame(); renderNeuralShop(); showToast('✅ Помощник улучшен!');
+                points -= price; if (helper.bought) helper.level++; else helper.bought = true; updateUI(); saveGame(); renderNeuralShop(); showToast(helper.level > 1 ? '✅ Помощник улучшен!' : '✅ Помощник куплен!');
             }));
             return;
         }
