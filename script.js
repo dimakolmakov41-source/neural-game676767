@@ -1677,7 +1677,8 @@ window.addEventListener('load', async () => {
     function syncGameMusic() {
         const game = document.getElementById('gameInterface');
         const gameVisible = game && !game.classList.contains('hidden');
-        if (musicEnabled && gameVisible) {
+        const pageActive = document.visibilityState === 'visible';
+        if (musicEnabled && gameVisible && pageActive) {
             const p = gameMusic.play();
             if (p?.catch) p.catch(() => {});
         } else {
@@ -2171,7 +2172,7 @@ window.addEventListener('load', async () => {
     }, 5000);
     window.addEventListener('pagehide', saveGame);
     window.addEventListener('beforeunload', saveGame);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); syncGameMusic(); });
 
     function openAdminPasswordPanel() {
         if (!supabaseClient) { showToast('❌ Сервер недоступен.'); return; }
