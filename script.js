@@ -326,7 +326,7 @@ window.addEventListener('load', async () => {
             // Ошибка чтения admin_settings больше не может отключить защиту game_settings.
             const { data: adminData, error: adminError } = await supabaseClient
                 .from('admin_settings')
-                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled')
+                .select('boost_active, boost_type, boost_multiplier, boost_text, ticker_text, stream_live, twitch_url, online_features_disabled, show_admin_button')
                 .eq('id', 1)
                 .maybeSingle();
             if (adminError) {
@@ -340,6 +340,9 @@ window.addEventListener('load', async () => {
             if (!wasOnlineDisabled && window.ONLINE_FEATURES_DISABLED && supabaseClient?.removeAllChannels) {
                 supabaseClient.removeAllChannels().catch(error => console.warn('[ONLINE GATE] Не удалось закрыть realtime-каналы:', error));
             }
+
+            const adminMenuButton = document.getElementById('adminMenuButton');
+            if (adminMenuButton) adminMenuButton.classList.toggle('hidden', adminData?.show_admin_button !== true);
 
             const tickerMessage = String(adminData.ticker_text || '').trim();
             // В текущей таблице game_settings колонка ticker_active отсутствует
@@ -2233,7 +2236,28 @@ window.addEventListener('load', async () => {
             document.getElementById('admReset').onclick = () => { if (confirm("Сброс?")) { localStorage.clear(); location.reload(); } }; 
         } 
         else if (adminCurrentTab === 'settings') {
-            body.innerHTML = `<div class="admin-item"><span>Открыть все пасы</span><button onclick="alert('Функция в разработке')">Открыть</button></div>`;
+            body.innerHTML = `<div class="admin-item"><span>Показать в игре кнопку «Админ панель»</span><button id="admShowAdminButton" style="background:#888;">Загрузка...</button></div><div class="admin-item"><span>Открыть все пасы</span><button onclick="alert('Функция в разработке')">Открыть</button></div>`;
+            const visibilityButton = document.getElementById('admShowAdminButton');
+            const loadVisibility = async () => {
+                const { data, error } = await supabaseClient.from('admin_settings').select('show_admin_button').eq('id', 1).maybeSingle();
+                if (error) { visibilityButton.textContent = 'Ошибка'; showToast('Не удалось загрузить настройку кнопки.'); return; }
+                const enabled = data?.show_admin_button === true;
+                visibilityButton.textContent = enabled ? 'Скрыть в игре' : 'Показать в игре';
+                visibilityButton.style.background = enabled ? '#168c45' : '#888';
+                const menuButton = document.getElementById('adminMenuButton');
+                if (menuButton) menuButton.classList.toggle('hidden', !enabled);
+                visibilityButton.onclick = async () => {
+                    visibilityButton.disabled = true;
+                    try {
+                        const { error: saveError } = await supabaseClient.from('admin_settings').update({ show_admin_button: !enabled }).eq('id', 1);
+                        if (saveError) throw saveError;
+                        await loadVisibility();
+                        showToast(!enabled ? 'Кнопка «Админ панель» показана в игре.' : 'Кнопка «Админ панель» скрыта.');
+                    } catch (error) { showToast('Не удалось сохранить настройку: ' + (error?.message || 'ошибка')); }
+                    finally { visibilityButton.disabled = false; }
+                };
+            };
+            loadVisibility();
         }
         else if (adminCurrentTab === 'abuse') {
             body.innerHTML = `
@@ -2368,6 +2392,7 @@ window.addEventListener('load', async () => {
             };
         }
     }
+    document.getElementById('adminMenuButton')?.addEventListener('click', openAdminPasswordPanel);
     function openAdminPanel() { const overlay = document.getElementById('adminOverlay'); if (!overlay) return; adminCurrentTab = 'game'; document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'game')); renderAdminBody(); overlay.classList.add('show'); }
     const versionEl = document.getElementById('menuVersion'); if (versionEl) { versionEl.style.cursor = 'pointer'; versionEl.addEventListener('click', openAdminPasswordPanel); }
     document.querySelectorAll('.admin-tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); adminCurrentTab = tab.dataset.tab; renderAdminBody(); }); });
