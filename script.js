@@ -2462,15 +2462,22 @@ window.addEventListener('load', async () => {
             };
         }
         else if (adminCurrentTab === 'promos') {
-            body.innerHTML = '<div class="admin-item"><span>Новый промокод</span><input id="admPromoCode" class="admin-input" placeholder="CODE"></div><div id="admPromoRewards"></div><div class="admin-item"><span>Лимит активаций (пусто — без лимита)</span><input id="admPromoLimit" class="admin-input" type="number" min="1" placeholder="∞"></div><button id="admCreatePromo" class="admin-action-btn">Создать промокод</button><div id="admPromoList">Загрузка...</div>';
+            body.innerHTML = '<div class="admin-item"><span>Новый промокод</span><input id="admPromoCode" class="admin-input" placeholder="CODE"></div><div id="admPromoRewards"></div><div class="admin-item"><span>Лимит активаций (пусто — без лимита)</span><input id="admPromoLimit" class="admin-input" type="number" min="1" placeholder="∞"></div><div class="admin-promo-actions"><button id="admCreatePromo" class="admin-action-btn">Создать промокод</button><button id="admDeleteAllPromos" class="admin-danger-btn">Удалить все промокоды</button></div><div id="admPromoList">Загрузка...</div>';
             const rewardsBox = document.getElementById('admPromoRewards');
             const load = async () => {
                 const catalog = await callGameAdmin({ action: 'get_reward_catalog' });
                 rewardsBox.innerHTML = (catalog.rewards || []).map(r => '<div class="admin-item"><span>' + escapeHTML(r.icon) + ' ' + escapeHTML(r.label) + '</span><input class="admin-input" type="number" min="0" data-reward-key="' + escapeHTML(r.reward_key) + '" placeholder="0"></div>').join('');
                 const data = await callGameAdmin({ action: 'list_promos' });
                 const list = document.getElementById('admPromoList');
-                list.innerHTML = (data.promos || []).map(p => '<div class="admin-item"><span>' + escapeHTML(p.code) + ' · ' + escapeHTML(JSON.stringify(p.reward)) + '</span><button data-promo-id="' + p.id + '" data-enabled="' + p.enabled + '">' + (p.enabled ? 'Отключить' : 'Включить') + '</button></div>').join('') || 'Промокодов пока нет.';
-                list.querySelectorAll('[data-promo-id]').forEach(btn => btn.onclick = async () => { btn.disabled = true; try { await callGameAdmin({ action:'set_promo_enabled', id:Number(btn.dataset.promoId), enabled:btn.dataset.enabled !== 'true' }); await load(); } catch(e) { showToast('❌ '+e.message); btn.disabled=false; } });
+                list.innerHTML = (data.promos || []).map(p => '<div class="admin-item"><span>🎟️ ' + escapeHTML(p.code) + ' · ' + escapeHTML(Object.entries(p.reward||{}).map(([k,v])=>k+': '+v).join(', ')) + '</span><button type="button" class="admin-danger-btn" data-delete-promo="' + p.id + '">Удалить</button></div>').join('') || 'Промокодов пока нет.';
+                list.querySelectorAll('[data-delete-promo]').forEach(btn => btn.onclick = async () => { if(!confirm('Удалить промокод? Его активации также будут удалены.')) return; btn.disabled=true; try { await callGameAdmin({ action:'delete_promo', id:Number(btn.dataset.deletePromo) }); showToast('🗑️ Промокод удалён.'); await load(); } catch(e) { showToast('❌ '+e.message); btn.disabled=false; } });
+            };
+            document.getElementById('admDeleteAllPromos').onclick = async () => {
+                if (!confirm('Удалить ВСЕ промокоды и историю их активаций? Это действие нельзя отменить.')) return;
+                const button=document.getElementById('admDeleteAllPromos'); button.disabled=true;
+                try { const result=await callGameAdmin({action:'delete_all_promos'}); showToast('🗑️ Удалено промокодов: '+(result.deleted_count||0)); await load(); }
+                catch(e) { showToast('❌ '+(e.message||'Ошибка удаления')); }
+                finally { button.disabled=false; }
             };
             document.getElementById('admCreatePromo').onclick = async () => {
                 const reward = {}; rewardsBox.querySelectorAll('[data-reward-key]').forEach(input => { const n=Number(input.value); if(n>0) reward[input.dataset.rewardKey]=n; });
