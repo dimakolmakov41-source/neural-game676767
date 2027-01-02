@@ -2466,10 +2466,17 @@ window.addEventListener('load', async () => {
             const rewardsBox = document.getElementById('admPromoRewards');
             const load = async () => {
                 const catalog = await callGameAdmin({ action: 'get_reward_catalog' });
+                const rewardCatalog = Object.fromEntries((catalog.rewards || []).map(r => [r.reward_key, { label: r.label, icon: r.icon }]));
                 rewardsBox.innerHTML = (catalog.rewards || []).map(r => '<div class="admin-item"><span>' + escapeHTML(r.icon) + ' ' + escapeHTML(r.label) + '</span><input class="admin-input" type="number" min="0" data-reward-key="' + escapeHTML(r.reward_key) + '" placeholder="0"></div>').join('');
                 const data = await callGameAdmin({ action: 'list_promos' });
                 const list = document.getElementById('admPromoList');
-                list.innerHTML = (data.promos || []).map(p => '<div class="admin-item"><span>🎟️ ' + escapeHTML(p.code) + ' · ' + escapeHTML(Object.entries(p.reward||{}).map(([k,v])=>k+': '+v).join(', ')) + '</span><button type="button" class="admin-danger-btn" data-delete-promo="' + p.id + '">Удалить</button></div>').join('') || 'Промокодов пока нет.';
+                list.innerHTML = (data.promos || []).map(p => {
+                    const rewardText = Object.entries(p.reward || {}).filter(([, value]) => Number(value) > 0).map(([key, value]) => {
+                        const item = rewardCatalog[key];
+                        return (item ? item.icon + ' ' + item.label : key) + ': ' + formatNumber(Number(value));
+                    }).join(', ');
+                    return '<div class="admin-item"><span>🎟️ ' + escapeHTML(p.code) + ' · ' + escapeHTML(rewardText || 'Награда не указана') + '</span><button type="button" class="admin-danger-btn" data-delete-promo="' + p.id + '">Удалить</button></div>';
+                }).join('') || 'Промокодов пока нет.';
                 list.querySelectorAll('[data-delete-promo]').forEach(btn => btn.onclick = async () => { if(!confirm('Удалить промокод? Его активации также будут удалены.')) return; btn.disabled=true; try { await callGameAdmin({ action:'delete_promo', id:Number(btn.dataset.deletePromo) }); showToast('🗑️ Промокод удалён.'); await load(); } catch(e) { showToast('❌ '+e.message); btn.disabled=false; } });
             };
             document.getElementById('admDeleteAllPromos').onclick = async () => {
