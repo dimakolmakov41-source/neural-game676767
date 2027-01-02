@@ -1945,3 +1945,16 @@ body.reality-flip { transform: rotate(180deg); transform-origin: center center; 
 .neural-reward-claim{margin-top:auto;width:100%;padding:12px;border:2px solid #fff08b;border-radius:12px;background:linear-gradient(110deg,#b96a00,#ffd52e);color:#281300;font-size:14px;font-weight:1000;box-shadow:0 4px 0 #744000}
 .neural-reward-claim:disabled{opacity:.55;filter:grayscale(.6)}
 @media(max-width:650px){.neural-shop-nav{overflow-y:auto;max-height:100%;}.neural-rewards-list{grid-template-columns:1fr}}
+
+/* Neural Shop 7.0.61 */
+.neural-shop-body{min-height:0;overflow:hidden}
+.neural-shop-nav{min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8956ff #10102e;padding-bottom:18px}
+.neural-shop-nav::-webkit-scrollbar{width:6px}.neural-shop-nav::-webkit-scrollbar-thumb{background:#8956ff;border-radius:8px}
+.neural-shop-note{flex:0 0 auto;margin-top:8px}
+.neural-rewards-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;width:100%}
+.neural-reward-card{display:flex;flex-direction:column;gap:10px;padding:15px;border:2px solid #ffc928;border-radius:18px;background:linear-gradient(145deg,#49300d,#1b1534);box-shadow:0 0 14px #ffc92833;color:#fff}
+.neural-reward-title{font-size:18px;font-weight:1000}.neural-reward-card p{margin:0;color:#e5ddff;font-size:13px}
+.neural-reward-values{display:flex;flex-wrap:wrap;gap:7px}.neural-reward-chip{padding:7px 9px;border:1px solid #8e7cff;border-radius:10px;background:#17133e;color:#fff;font-size:12px;font-weight:800}
+.neural-reward-claim{margin-top:auto;width:100%;padding:12px;border:2px solid #fff08b;border-radius:12px;background:linear-gradient(110deg,#b96a00,#ffd52e);color:#281300;font-size:14px;font-weight:1000;box-shadow:0 4px 0 #744000}
+.neural-reward-claim:disabled{opacity:.55;filter:grayscale(.6)}
+@media(max-width:650px){.neural-shop-nav{overflow-y:auto;max-height:100%}.neural-rewards-list{grid-template-columns:1fr}}
