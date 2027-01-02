@@ -6,6 +6,13 @@ const SAVE_KEY = "neuralEvoSave";
 const ENABLE_HTML_PROTECTION = true; // <--- TRUE / FALSE (Включить / Выключить защиту)
 const SUPABASE_URL = 'https://kbkmueilgjmintuwkfzv.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_udGOtMD_z1cu44xJvg9wLQ_0LtfzdOS';
+// Единственный каталог типов наград игры. При добавлении нового типа он автоматически
+// синхронизируется с Supabase и появляется в админке для промокодов и подарков.
+const GAME_REWARD_CATALOG = [
+    { reward_key: 'points', label: 'Очки', icon: '🧠' },
+    { reward_key: 'stars', label: 'Звёзды', icon: '⭐' },
+    { reward_key: 'data_crystals', label: 'Data Crystals', icon: '🔷' }
+];
 let supabaseClient = null;
 // Global state: applyTheme() runs before the window load handler.
 let activeAbuseEffects = [];
@@ -122,6 +129,8 @@ window.addEventListener('load', async () => {
             window.authUserId = await Promise.race([authTask, authTimeout]);
             if (!window.authUserId) throw new Error('Supabase Auth user ID is missing');
             console.log('[AUTH] Anonymous session ready:', window.authUserId);
+            try { await callGameAdmin({ action: 'sync_reward_catalog', rewards: GAME_REWARD_CATALOG }); }
+            catch (catalogError) { console.warn('[REWARDS] Не удалось синхронизировать каталог наград:', catalogError); }
         } catch (authError) {
             console.error('[AUTH] Anonymous sign-in failed or timed out:', authError);
             window.authUserId = null;
