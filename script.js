@@ -921,7 +921,7 @@ window.addEventListener('load', async () => {
         body.classList.toggle('bg-global-failure', activeAbuseEffects.includes('global_failure'));
         if (activeAbuseEffects.includes('digital_rain')) startDigitalRain();
         else stopDigitalRain();
-        if (activeAbuseEffects.includes('star_rain')) startStarRain(false);
+        if (activeAbuseEffects.includes('star_rain')) { const rawStartedAt = Number(state.star_rain); const startedAt = Number.isFinite(rawStartedAt) && rawStartedAt > 0 ? rawStartedAt : Date.now(); startStarRain(false, startedAt); }
         else stopStarRain();
         if (activeAbuseEffects.includes('brain_dialogue') && state.brain_dialogue) showBrainSpeech(state.brain_dialogue, true);
         else if (!activeAbuseEffects.includes('brain_dialogue')) {
@@ -1016,17 +1016,29 @@ window.addEventListener('load', async () => {
         starRainInterval = null;
     }
 
-    function startStarRain(notify = true) {
+    function startStarRain(notify = true, startedAt = Date.now()) {
         if (starRainInterval) return;
+        const maxDuration = 10000; // 50 drops at 200 ms, as in the original self-ending event
+        const elapsed = Math.max(0, Date.now() - startedAt);
+        if (elapsed >= maxDuration) {
+            activeAbuseEffects = activeAbuseEffects.filter(feature => feature !== 'star_rain');
+            stopStarRain();
+            return;
+        }
         if (notify) showToast('🌟 ЗВЕЗДНЫЙ ДОЖДЬ НАЧАЛСЯ!');
+        const endAt = startedAt + maxDuration;
         starRainInterval = setInterval(() => {
-            if (!activeAbuseEffects.includes('star_rain')) { stopStarRain(); return; }
+            if (!activeAbuseEffects.includes('star_rain') || Date.now() >= endAt) {
+                activeAbuseEffects = activeAbuseEffects.filter(feature => feature !== 'star_rain');
+                stopStarRain();
+                return;
+            }
             const star = document.createElement('div');
             star.className = 'meteor'; star.innerText = '⭐';
             star.style.left = Math.random() * window.innerWidth + 'px'; star.style.top = '-50px'; star.style.fontSize = '30px'; star.style.cursor = 'pointer'; star.style.position = 'fixed'; star.style.zIndex = '99999';
             document.body.appendChild(star);
             const duration = 2000 + Math.random() * 2000;
-            star.animate([{ transform: `translateY(0) rotate(0deg)` }, { transform: `translateY(100vh) rotate(360deg)` }], { duration: duration, iterations: 1, easing: 'linear' });
+            star.animate([{ transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(100vh) rotate(360deg)' }], { duration, iterations: 1, easing: 'linear' });
             star.onclick = () => { stars += 1; totalStarsEarned += 1; updateUI(); saveGame(); playBuySound(); star.remove(); };
             setTimeout(() => { if (star.parentNode) star.remove(); }, duration);
         }, 200);
