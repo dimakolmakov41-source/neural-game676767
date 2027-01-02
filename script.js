@@ -858,9 +858,12 @@ window.addEventListener('load', async () => {
 
     async function loadActiveAbuse() {
         if (!supabaseClient) return;
-        const { data, error } = await supabaseClient.from('active_abuse').select('feature');
+        const { data, error } = await supabaseClient.from('active_abuse').select('feature,payload');
         if (error) { console.error('[ABUSE] Не удалось загрузить эффекты:', error.message); return; }
-        if (data) { activeAbuseEffects = [...new Set(data.map(d => d.feature))]; applyAbuseEffects(); }
+        if (!data) return;
+        activeAbuseEffects = [...new Set(data.map(d => d.feature))];
+        const state = Object.fromEntries(data.map(d => [d.feature, d.payload || 'true']));
+        applyAbuseEffects(state);
     }
 
     function stopDigitalRain() {
@@ -912,24 +915,39 @@ window.addEventListener('load', async () => {
         digitalRainFrame = requestAnimationFrame(draw);
     }
 
-    function applyAbuseEffects() {
+    function applyAbuseEffects(state = {}) {
         const body = document.body;
         body.classList.toggle('bg-rainbow', activeAbuseEffects.includes('rainbow'));
         body.classList.toggle('bg-global-failure', activeAbuseEffects.includes('global_failure'));
         if (activeAbuseEffects.includes('digital_rain')) startDigitalRain();
         else stopDigitalRain();
+        if (activeAbuseEffects.includes('star_rain')) startStarRain(false);
+        else stopStarRain();
+        if (activeAbuseEffects.includes('brain_dialogue') && state.brain_dialogue) showBrainSpeech(state.brain_dialogue, true);
+        else if (!activeAbuseEffects.includes('brain_dialogue')) {
+            const speech = document.getElementById('brainSpeech');
+            if (speech) speech.style.display = 'none';
+        }
+        if (activeAbuseEffects.includes('global_announcement') && state.global_announcement) showGlobalAnnouncement(state.global_announcement, true);
+        else if (!activeAbuseEffects.includes('global_announcement')) document.getElementById('globalAnnouncementNotice')?.remove();
+        if (activeAbuseEffects.includes('global_boss')) {
+            if (!bossActive) spawnBoss(true);
+        } else if (bossActive) {
+            bossActive = false;
+            document.getElementById('bossOverlay')?.classList.remove('show');
+        }
     }
 
-    function showBrainSpeech(text) {
+    function showBrainSpeech(text, persistent = false) {
         const speech = document.getElementById('brainSpeech');
         if (speech) {
             speech.innerText = text; speech.style.display = 'block';
             clearTimeout(window.brainSpeechTimeout);
-            window.brainSpeechTimeout = setTimeout(() => { speech.style.display = 'none'; }, 5000);
+            if (!persistent) window.brainSpeechTimeout = setTimeout(() => { speech.style.display = 'none'; }, 5000);
         }
     }
 
-    function showGlobalAnnouncement(message) {
+    function showGlobalAnnouncement(message, persistent = false) {
         const text = String(message || '').trim().slice(0, 300);
         if (!text) return;
         document.getElementById('globalAnnouncementNotice')?.remove();
@@ -944,7 +962,7 @@ window.addEventListener('load', async () => {
         body.textContent = text;
         notice.append(title, body);
         document.body.appendChild(notice);
-        window.setTimeout(() => notice.remove(), 10000);
+        if (!persistent) window.setTimeout(() => notice.remove(), 10000);
     }
 
     async function callGameAdmin(payload) {
@@ -981,30 +999,28 @@ window.addEventListener('load', async () => {
 
                 if (cmd.command_type === 'give_points') { points += parseInt(cmd.payload); updateUI(); showToast(`👑 Разработчик дал вам +${cmd.payload}🧠!`); }
                 if (cmd.command_type === 'give_stars') { stars += parseInt(cmd.payload); totalStarsEarned += parseInt(cmd.payload); updateUI(); showToast(`👑 Разработчик дал вам +${cmd.payload}⭐!`); }
-                if (cmd.command_type === 'star_rain') { startStarRain(); }
-                if (cmd.command_type === 'dialogue') { showBrainSpeech(cmd.payload); }
-                if (cmd.command_type === 'global_announcement') { showGlobalAnnouncement(cmd.payload); }
+                if (cmd.command_type === 'star_rain') { if (!activeAbuseEffects.includes('star_rain')) { activeAbuseEffects.push('star_rain'); startStarRain(); } }
+                if (cmd.command_type === 'dialogue') { if (!activeAbuseEffects.includes('brain_dialogue')) activeAbuseEffects.push('brain_dialogue'); showBrainSpeech(cmd.payload, true); }
+                if (cmd.command_type === 'global_announcement') { if (!activeAbuseEffects.includes('global_announcement')) activeAbuseEffects.push('global_announcement'); showGlobalAnnouncement(cmd.payload, true); }
                 // Голосование отключено в тестовой сборке.
-                if (cmd.command_type === 'spawn_global_boss') { spawnBoss(); showToast(t('global_boss_spawned')); }
+                if (cmd.command_type === 'spawn_global_boss') { if (!activeAbuseEffects.includes('global_boss')) activeAbuseEffects.push('global_boss'); spawnBoss(true); showToast(t('global_boss_spawned')); }
             })
-            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'active_abuse' }, payload => {
-                if (!activeAbuseEffects.includes(payload.new.feature)) activeAbuseEffects.push(payload.new.feature);
-                applyAbuseEffects();
-            })
-            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'active_abuse' }, payload => {
-                activeAbuseEffects = activeAbuseEffects.filter(f => f !== payload.old.feature);
-                applyAbuseEffects();
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'active_abuse' }, () => {
+                loadActiveAbuse();
             })
             .subscribe();
     }
 
-    function startStarRain() {
-        showToast('🌟 ЗВЕЗДНЫЙ ДОЖДЬ НАЧАСЯ!');
+    function stopStarRain() {
         if (starRainInterval) clearInterval(starRainInterval);
-        let count = 0;
+        starRainInterval = null;
+    }
+
+    function startStarRain(notify = true) {
+        if (starRainInterval) return;
+        if (notify) showToast('🌟 ЗВЕЗДНЫЙ ДОЖДЬ НАЧАЛСЯ!');
         starRainInterval = setInterval(() => {
-            if (count > 50) { clearInterval(starRainInterval); return; }
-            count++;
+            if (!activeAbuseEffects.includes('star_rain')) { stopStarRain(); return; }
             const star = document.createElement('div');
             star.className = 'meteor'; star.innerText = '⭐';
             star.style.left = Math.random() * window.innerWidth + 'px'; star.style.top = '-50px'; star.style.fontSize = '30px'; star.style.cursor = 'pointer'; star.style.position = 'fixed'; star.style.zIndex = '99999';
