@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
-const GAME_VERSION = "7.0.32";
+const GAME_VERSION = "7.0.33";
 const SAVE_KEY = "neuralEvoSave";
 const ENABLE_HTML_PROTECTION = true; // <--- TRUE / FALSE (Включить / Выключить защиту)
 const SUPABASE_URL = 'https://kbkmueilgjmintuwkfzv.supabase.co';
@@ -943,7 +943,7 @@ window.addEventListener('load', async () => {
         if (speech) {
             speech.innerText = text; speech.style.display = 'block';
             clearTimeout(window.brainSpeechTimeout);
-            if (!persistent) window.brainSpeechTimeout = setTimeout(() => { speech.style.display = 'none'; }, 5000);
+            window.brainSpeechTimeout = setTimeout(() => { speech.style.display = 'none'; }, 12000);
         }
     }
 
@@ -2305,8 +2305,19 @@ window.addEventListener('load', async () => {
                     showToast('❌ ' + (error?.message || 'Не удалось изменить радужный фон.'));
                 }
             };
-            document.getElementById('admStarRain').onclick = () => { sendAdminCommand('star_rain'); showToast('Звездный дождь запущен!'); };
-            document.getElementById('admBrainSay').onclick = () => { const v = document.getElementById('admBrainText').value; if (v) sendAdminCommand('dialogue', v); };
+            document.getElementById('admStarRain').onclick = async () => {
+                const enable = !activeAbuseEffects.includes('star_rain');
+                try { await toggleAbuseEffect('star_rain', enable); await loadActiveAbuse(); renderAdminBody(); showToast(enable ? '🌟 Звёздный дождь запущен!' : 'Звёздный дождь остановлен.'); }
+                catch (error) { showToast('❌ ' + (error?.message || 'Ошибка переключения.')); }
+            };
+            document.getElementById('admBrainSay').onclick = async () => {
+                const enable = !activeAbuseEffects.includes('brain_dialogue');
+                try {
+                    if (enable) { const v = document.getElementById('admBrainText').value.trim(); if (!v) { showToast('Введи текст для мозга.'); return; } await sendAdminCommand('dialogue', v); }
+                    else await toggleAbuseEffect('brain_dialogue', false);
+                    await loadActiveAbuse(); renderAdminBody(); showToast(enable ? 'Реплика мозга показана.' : 'Реплика мозга остановлена.');
+                } catch (error) { showToast('❌ ' + (error?.message || 'Ошибка переключения.')); }
+            };
             document.getElementById('admGlobalFailureToggle').onclick = async () => {
                 const enable = !activeAbuseEffects.includes('global_failure');
                 try {
@@ -2335,7 +2346,11 @@ window.addEventListener('load', async () => {
                     showToast('📢 Объявление отправлено всем игрокам!');
                 } catch (error) { showToast('❌ ' + (error?.message || 'Не удалось отправить объявление.')); }
             };
-            document.getElementById('admGlobalBoss').onclick = () => sendAdminCommand('spawn_global_boss');
+            document.getElementById('admGlobalBoss').onclick = async () => {
+                const enable = !activeAbuseEffects.includes('global_boss');
+                try { await toggleAbuseEffect('global_boss', enable); await loadActiveAbuse(); renderAdminBody(); showToast(enable ? 'Босс запущен!' : 'Босс остановлен.'); }
+                catch (error) { showToast('❌ ' + (error?.message || 'Ошибка переключения.')); }
+            };
         }
     }
     function openAdminPanel() { const overlay = document.getElementById('adminOverlay'); if (!overlay) return; adminCurrentTab = 'game'; document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'game')); renderAdminBody(); overlay.classList.add('show'); }
