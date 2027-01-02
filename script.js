@@ -940,10 +940,15 @@ window.addEventListener('load', async () => {
 
     function showBrainSpeech(text, persistent = false) {
         const speech = document.getElementById('brainSpeech');
-        if (speech) {
-            speech.innerText = text; speech.style.display = 'block';
-            clearTimeout(window.brainSpeechTimeout);
-            window.brainSpeechTimeout = setTimeout(() => { speech.style.display = 'none'; }, 12000);
+        if (!speech) return;
+        clearTimeout(window.brainSpeechTimeout);
+        speech.innerText = String(text || '').slice(0, 300);
+        speech.style.display = 'block';
+        if (!persistent) {
+            window.brainSpeechTimeout = setTimeout(() => {
+                speech.style.display = 'none';
+                activeAbuseEffects = activeAbuseEffects.filter(feature => feature !== 'brain_dialogue');
+            }, 12000);
         }
     }
 
@@ -2269,7 +2274,7 @@ window.addEventListener('load', async () => {
                     <span>Глобальное объявление</span>
                     <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
                         <textarea id="admAnnouncementText" class="admin-input" maxlength="300" rows="3" placeholder="Сообщение для всех игроков..." style="width:100%;text-align:left;resize:vertical;"></textarea>
-                        <button id="admGlobalAnnouncement" style="background:#168c45;">Отправить всем</button>
+                        <button id="admGlobalAnnouncement" style="background:#168c45;">${activeAbuseEffects.includes('global_announcement') ? 'Остановить объявление' : 'Отправить всем'}</button>
                     </div>
                 </div>
                 <div class="admin-item">
@@ -2338,13 +2343,23 @@ window.addEventListener('load', async () => {
             };
             document.getElementById('admGlobalAnnouncement').onclick = async () => {
                 const input = document.getElementById('admAnnouncementText');
-                const message = input?.value.trim();
-                if (!message) { showToast('Напиши текст объявления.'); return; }
+                const isActive = activeAbuseEffects.includes('global_announcement');
                 try {
+                    if (isActive) {
+                        await toggleAbuseEffect('global_announcement', false);
+                        await loadActiveAbuse();
+                        renderAdminBody();
+                        showToast('📢 Глобальное объявление остановлено.');
+                        return;
+                    }
+                    const message = input?.value.trim();
+                    if (!message) { showToast('Напиши текст объявления.'); return; }
                     await sendAdminCommand('global_announcement', message);
                     input.value = '';
+                    await loadActiveAbuse();
+                    renderAdminBody();
                     showToast('📢 Объявление отправлено всем игрокам!');
-                } catch (error) { showToast('❌ ' + (error?.message || 'Не удалось отправить объявление.')); }
+                } catch (error) { showToast('❌ ' + (error?.message || 'Не удалось изменить объявление.')); }
             };
             document.getElementById('admGlobalBoss').onclick = async () => {
                 const enable = !activeAbuseEffects.includes('global_boss');
