@@ -2287,9 +2287,33 @@ window.addEventListener('load', async () => {
     });
 
     let adminCurrentTab = 'game';
-    function renderAdminBody() { 
-        const body = document.getElementById('adminBody'); if (!body) return; 
-        if (adminCurrentTab === 'game') { 
+    function renderAdminBody() {
+        const body = document.getElementById('adminBody'); if (!body) return;
+        if (adminCurrentTab === 'overview') {
+            body.innerHTML = '<div class="admin-center-head"><strong>🎛️ Центр управления Neural Game</strong><button id="adminOverviewRefresh" type="button">Обновить</button></div><div class="admin-overview-grid"><div class="admin-overview-card"><span>🟢 Игроков онлайн</span><strong id="adminOverviewOnline">—</strong><small>Активность за последние 5 минут</small></div><div class="admin-overview-card"><span>⚡ Активных событий</span><strong id="adminOverviewEvents">—</strong><small>Глобальные эффекты сейчас</small></div><div class="admin-overview-card"><span>🛠️ Действий в истории</span><strong id="adminOverviewHistory">—</strong><small>Последние записи журнала</small></div><div class="admin-overview-card"><span>🐛 Неразобранных ошибок</span><strong id="adminOverviewErrors">—</strong><small>Отчёты об ошибках игры</small></div></div><div class="admin-overview-section"><strong>🔥 Активные события</strong><div id="adminOverviewActive" class="admin-center-list">Загрузка...</div></div><div class="admin-overview-section"><strong>🕘 Последние действия</strong><div id="adminOverviewHistoryList" class="admin-center-list">Загрузка...</div></div><div id="adminOverviewStatus" class="admin-overview-status" role="status">Загрузка данных...</div>';
+            const refresh = async () => {
+                const status = document.getElementById('adminOverviewStatus');
+                status.textContent = 'Обновление данных...';
+                try {
+                    const data = await callGameAdmin({ action: 'get_admin_data' });
+                    document.getElementById('adminOverviewOnline').textContent = data.online_count == null ? 'Недоступно' : String(data.online_count);
+                    document.getElementById('adminOverviewEvents').textContent = String((data.active_events || []).length);
+                    document.getElementById('adminOverviewHistory').textContent = String((data.history || []).length);
+                    document.getElementById('adminOverviewErrors').textContent = data.unresolved_error_count == null ? 'Недоступно' : String(data.unresolved_error_count);
+                    const eventLabels = { rainbow: 'Радужный фон', global_failure: 'Глобальный сбой', digital_rain: 'Цифровой дождь', star_rain: 'Звёздный дождь', brain_dialogue: 'Речь мозга', global_announcement: 'Глобальное объявление', global_boss: 'Глобальный босс', reality_flip: 'Переворот реальности' };
+                    const events = data.active_events || [];
+                    document.getElementById('adminOverviewActive').innerHTML = events.length ? events.slice(0,5).map(event => '<div class="admin-center-card"><strong>' + escapeHTML(eventLabels[event.feature] || event.feature) + '</strong><span>Запустил: ' + escapeHTML(event.started_by_name || 'Неизвестно') + '</span><small>' + (event.created_at ? new Date(event.created_at).toLocaleString() : 'Время неизвестно') + '</small></div>').join('') : '<div class="admin-overview-empty">Активных событий сейчас нет.</div>';
+                    const history = data.history || [];
+                    document.getElementById('adminOverviewHistoryList').innerHTML = history.length ? history.slice(0,5).map(item => '<div class="admin-center-card"><strong>' + escapeHTML(item.event_label || item.event_key || 'Действие') + '</strong><span>Администратор: ' + escapeHTML(item.actor_name || 'Неизвестно') + '</span><small>' + (item.created_at ? new Date(item.created_at).toLocaleString() : '') + ' · ' + (item.action === 'started' ? 'Запущено' : item.action === 'stopped' ? 'Остановлено' : 'Команда') + '</small>' + (item.details ? '<p>' + escapeHTML(item.details) + '</p>' : '') + '</div>').join('') : '<div class="admin-overview-empty">История пока пустая.</div>';
+                    status.textContent = 'Данные обновлены: ' + new Date().toLocaleTimeString();
+                } catch (error) {
+                    status.textContent = 'Не удалось загрузить обзор: ' + (error?.message || 'ошибка');
+                }
+            };
+            document.getElementById('adminOverviewRefresh').onclick = refresh;
+            refresh();
+        }
+        else if (adminCurrentTab === 'game') { 
             body.innerHTML = `<div class="admin-item"><span>Дать очков:</span><input type="number" id="admPointsInput" class="admin-input" placeholder="1000"></div><div class="admin-item"><span></span><button id="admPoints">Дать</button></div><div class="admin-item"><span>Дать звёзд:</span><input type="number" id="admStarsInput" class="admin-input" placeholder="100"></div><div class="admin-item"><span></span><button id="admStars">Дать</button></div><div class="admin-item"><span>Купить все нейросети</span><button id="admBuyAll">Купить</button></div><div class="admin-item"><span>Секретный Босс</span><button id="admBoss">Спавн</button></div><div class="admin-item"><span>Сбросить прогресс</span><button id="admReset">Сброс</button></div>`; 
             document.getElementById('admPoints').onclick = () => { const v = parseInt(document.getElementById('admPointsInput').value) || 1000; points += v; updateUI(); saveGame(); showToast(`+${formatNumber(v)}🧠`); }; 
             document.getElementById('admStars').onclick = () => { const v = parseInt(document.getElementById('admStarsInput').value) || 100; stars += v; totalStarsEarned += v; updateUI(); saveGame(); showToast(`+${formatNumber(v)}⭐`); }; 
@@ -2558,7 +2582,7 @@ window.addEventListener('load', async () => {
     });
 
     document.getElementById('adminMenuButton')?.addEventListener('click', openAdminPasswordPanel);
-    function openAdminPanel() { const overlay = document.getElementById('adminOverlay'); if (!overlay) return; adminCurrentTab = 'game'; document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'game')); renderAdminBody(); overlay.classList.add('show'); }
+    function openAdminPanel() { const overlay = document.getElementById('adminOverlay'); if (!overlay) return; adminCurrentTab = 'overview'; document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'overview')); renderAdminBody(); overlay.classList.add('show'); }
     const versionEl = document.getElementById('menuVersion'); if (versionEl) { versionEl.style.cursor = 'pointer'; versionEl.addEventListener('click', openAdminPasswordPanel); }
     document.querySelectorAll('.admin-tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); adminCurrentTab = tab.dataset.tab; renderAdminBody(); }); });
     document.getElementById('adminCloseBtn')?.addEventListener('click', () => document.getElementById('adminOverlay')?.classList.remove('show'));
