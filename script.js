@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TRANSLATIONS } from './translations.js';
 
-const GAME_VERSION = '7.0.63';
+const GAME_VERSION = '7.0.7';
 const SAVE_KEY = "neuralEvoSave";
 const ENABLE_HTML_PROTECTION = true; // <--- TRUE / FALSE (Включить / Выключить защиту)
 const SUPABASE_URL = 'https://kbkmueilgjmintuwkfzv.supabase.co';
