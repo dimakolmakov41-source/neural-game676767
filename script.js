@@ -980,7 +980,7 @@ window.addEventListener('load', async () => {
     }
 
     async function toggleAbuseEffect(feature, enable) {
-        const allowed = ['rainbow', 'global_failure', 'digital_rain'];
+        const allowed = ['rainbow', 'global_failure', 'digital_rain', 'star_rain', 'brain_dialogue', 'global_announcement', 'global_boss'];
         if (!allowed.includes(feature)) throw new Error('Неизвестный эффект.');
         return callGameAdmin({ action: 'toggle_abuse', feature, enabled: !!enable });
     }
@@ -1555,7 +1555,7 @@ window.addEventListener('load', async () => {
 
 
     let bossHp = 0, bossMaxHp = 0, bossActive = false;
-    function spawnBoss() { if(bossActive) return; bossActive = true; bossMaxHp = 100 + totalClicks * 2; bossHp = bossMaxHp; const overlay = document.getElementById('bossOverlay'); const hpFill = document.getElementById('bossHpFill'); const emoji = document.getElementById('bossEmoji'); document.querySelector('.boss-title').innerText = t('boss_title'); document.querySelector('.boss-hint').innerText = t('boss_hint'); overlay.classList.add('show'); hpFill.style.width = '100%'; emoji.onclick = () => { if(!bossActive) return; bossHp--; hpFill.style.width = (bossHp/bossMaxHp*100) + '%'; playClickSound(); if(bossHp <= 0) { bossActive = false; overlay.classList.remove('show'); const reward = 50000; points += reward; stars += 100; totalStarsEarned += 100; updateUI(); saveGame(); showToast(`${t('boss_killed')} +${formatNumber(reward)}🧠 +100⭐`); playBuySound(); } }; setTimeout(() => { if(bossActive){ bossActive = false; overlay.classList.remove('show'); } }, 15000); }
+    function spawnBoss(persistent = false) { if(bossActive) return; bossActive = true; bossMaxHp = 100 + totalClicks * 2; bossHp = bossMaxHp; const overlay = document.getElementById('bossOverlay'); const hpFill = document.getElementById('bossHpFill'); const emoji = document.getElementById('bossEmoji'); document.querySelector('.boss-title').innerText = t('boss_title'); document.querySelector('.boss-hint').innerText = t('boss_hint'); overlay.classList.add('show'); hpFill.style.width = '100%'; emoji.onclick = () => { if(!bossActive) return; bossHp--; hpFill.style.width = (bossHp/bossMaxHp*100) + '%'; playClickSound(); if(bossHp <= 0) { bossActive = false; overlay.classList.remove('show'); const reward = 50000; points += reward; stars += 100; totalStarsEarned += 100; updateUI(); saveGame(); showToast(`${t('boss_killed')} +${formatNumber(reward)}🧠 +100⭐`); playBuySound(); } }; if (!persistent) setTimeout(() => { if(bossActive){ bossActive = false; overlay.classList.remove('show'); } }, 15000); }
 
     const CORE_MAX_LEVEL = 50, CORE_MAX_BRANCH_RANK = 20;
     function getCoreLevelCost() { return Math.floor(5000 * Math.pow(1.7, neuralCoreLevel)); }
